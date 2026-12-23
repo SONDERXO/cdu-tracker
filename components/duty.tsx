@@ -35,7 +35,7 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
   return (
     <>
       <div className={cases.head}>
-        <h1>{draft ? 'Which days?' : next ? headline(plan[next], next, today) : 'No duty planned.'}</h1>
+        <h1>{draft ? 'Which days?' : next ? `${headline(plan[next], next, today)}.` : 'No duty planned.'}</h1>
         {!draft && next && start}
       </div>
       {draft && <p className="lead">Pick where, then tap your days. Tap again to remove&nbsp;one.</p>}

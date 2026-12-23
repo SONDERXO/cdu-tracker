@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changes, headline, month, needs, nextDuty, shift } from './duty.ts';
+import { changes, headline, month, needs, nextDuty, shift, soon } from './duty.ts';
 
 const today = '2027-01-13'; // a Wednesday
 
@@ -23,11 +23,11 @@ test('the next duty is today or later', () => {
 });
 
 test('the big line says where and when', () => {
-  assert.equal(headline('OR', '2027-01-13', today), 'Operating Room today.');
-  assert.equal(headline('OR', '2027-01-14', today), 'Operating Room tomorrow.');
-  assert.equal(headline('OR', '2027-01-15', today), 'Operating Room on Friday.');
-  assert.equal(headline('DR', '2027-01-19', today), 'Delivery Room on Tuesday.');
-  assert.equal(headline('DR', '2027-01-20', today), 'Delivery Room on January 20.');
+  assert.equal(headline('OR', '2027-01-13', today), 'Operating Room today');
+  assert.equal(headline('OR', '2027-01-14', today), 'Operating Room tomorrow');
+  assert.equal(headline('OR', '2027-01-15', today), 'Operating Room on Friday');
+  assert.equal(headline('DR', '2027-01-19', today), 'Delivery Room on Tuesday');
+  assert.equal(headline('DR', '2027-01-20', today), 'Delivery Room on January 20');
 });
 
 test('a duty lists only what is still open there', () => {
@@ -38,4 +38,12 @@ test('a duty lists only what is still open there', () => {
 
 test('only changed days are saved', () => {
   assert.deepEqual(changes({ a: 'OR', b: 'OR', c: 'DR' }, { a: 'OR', b: 'DR', d: 'CHN' }), { set: [{ day: 'b', area: 'DR' }, { day: 'd', area: 'CHN' }], drop: ['c'] });
+});
+
+test('Today shows duty from the day before, and says the same place only once', () => {
+  assert.deepEqual(soon({ '2027-01-12': 'OR', '2027-01-15': 'OR' }, today), []);
+  assert.deepEqual(soon({ '2027-01-14': 'DR' }, today), ['2027-01-14']);
+  assert.deepEqual(soon({ '2027-01-13': 'OR', '2027-01-14': 'DR' }, today), ['2027-01-13', '2027-01-14']);
+  assert.deepEqual(soon({ '2027-01-13': 'OR', '2027-01-14': 'OR' }, today), ['2027-01-13']);
+  assert.deepEqual(soon({ '2027-02-01': 'OR' }, '2027-01-31'), ['2027-02-01']);
 });

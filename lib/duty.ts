@@ -24,6 +24,9 @@ export function month(ym: string) {
   return { name: words(days[0], { month: 'long', year: 'numeric' }), blanks: first.getUTCDay(), days };
 }
 
+/** The day `by` days later, or earlier. */
+const plus = (day: string, by: number) => new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
+
 /** The month `by` months later, or earlier. */
 export function shift(ym: string, by: number) {
   const d = new Date(`${ym}-01`);
@@ -33,11 +36,14 @@ export function shift(ym: string, by: number) {
 
 export const nextDuty = (plan: Plan, today: string) => Object.keys(plan).filter((d) => d >= today).sort()[0];
 
-/** "Operating Room on Friday." */
+/** Duty today and tomorrow, for the Today screen. Two days in the same place show once. */
+export const soon = (plan: Plan, today: string) => [today, plus(today, 1)].filter((day, i) => plan[day] && !(i && plan[day] === plan[today]));
+
+/** "Operating Room on Friday" */
 export function headline(area: Area, day: string, today: string) {
   const away = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
   const when = away === 0 ? 'today' : away === 1 ? 'tomorrow' : `on ${words(day, away < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' })}`;
-  return `${AREAS[area].name} ${when}.`;
+  return `${AREAS[area].name} ${when}`;
 }
 
 export type Need = { id: string; name: string; n: number };
