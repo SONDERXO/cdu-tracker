@@ -1,0 +1,85 @@
+# Design rules
+
+Approved on December 23, 2026: a mix of the Tiles and Headline mockups. The tokens live in `app/globals.css`. Use them instead of new values.
+
+## The idea
+
+A blue and white tool that tells a nursing student what to do next. It is a website that also works well on phones. Apple's website is the inspiration for the space, the short headlines and the rounded buttons. Never copy its pages, images or font.
+
+## Every screen
+
+1. **One job.** If a screen needs a second job, make a second screen.
+2. **One big plain line on top** that says where the student stands: "3 things to do." or "8 cases to go."
+3. **One focal point.** Only one tile per screen is large and dark. On a phone, its main button shows without scrolling.
+4. **"Log a case" is always there**, in the menu.
+5. The menu is a blue panel on the left, and a blue header at 900 px and below. No hidden menu, no bottom tab bar.
+6. Reading order, keyboard order and visual order are the same.
+
+## Color
+
+Color has a meaning. It always comes with a word or an icon too, so nobody has to rely on color.
+
+| Token | Value | Use |
+|---|---|---|
+| `--blue` | `#1A5AE0` | Verified cases, main buttons, the menu |
+| `--blue-press` | `#1347BE` | Hover on blue |
+| `--navy` | `#0C2F7E` | Needs you now: unsigned or returned cases. Also the current menu item |
+| `--white` with a blue outline | `#FFFFFF` | Waiting for the teacher |
+| `--pale` | `#DCE7FB` | Empty: not done yet. Also hover on white |
+| `--mist` | `#F1F5FC` | Quiet tiles |
+| `--ink` | `#0E1B33` | Text |
+| `--grey` | `#55657F` | Second-level text |
+| `--field` | `#6583C8` | Outline of input fields |
+| `--on-navy` | `#D5E1FB` | Second-level text on navy |
+| `--select` | `#BFD4FB` | Text the visitor has selected |
+
+There is no red or green. An error is bold text next to the control that caused it.
+
+**Presets, with the Settings screen:** Teal `#0B7A75`, Green `#1F7A3D`, Berry `#B0235F`, Rust `#B4470F`, Slate `#3B4A63`, each with light or dark. A preset swaps the blue, navy, mist and pale tokens. The meaning stays the same.
+
+## Type
+
+Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for the name and the counter. Headings have tight letter spacing, but never below -0.04em.
+
+| Token | Size | Use |
+|---|---|---|
+| `--title-l` | 60 px, 44 px on phones | The one big line |
+| `--title-m` | 38 px, 30 px on phones | Title of the focal tile |
+| `--title-s` | 26 px | Tile titles |
+| `--text-lead` | 20 px, 18 px on phones | The sentence under the big line |
+| `--text-l` | 18 px | Text |
+| `--text-m` | 17 px | Buttons |
+| `--text-s` | 15 px | Smallest text anywhere |
+| `--figure` | 150 px, 104 px on phones | The countdown only |
+
+## Space, corners, depth
+
+- **Space:** `--space-1` to `--space-8` are 4, 8, 12, 16, 24, 32, 40 and 72 px. Use small steps inside a group and large steps between groups.
+- **Corners:** `--round-s` 14 px for fields, `--round-m` 18 px for menu items, `--round-l` 24 px for case blocks, `--round-xl` 32 px for tiles, `--round-full` for buttons.
+- **Depth:** tiles are flat. `--shadow` is only for the moving part of a switch. Never put a tile inside a tile.
+
+## Motion
+
+`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
+
+## Controls and states
+
+- Four button styles: `solid` (the main action), `outline` (second action), `white` and `ghost` (the same two on a dark tile). One main action per tile.
+- Everything you can press is at least 44 px high and wide on phones.
+- Every control shows hover, press, keyboard focus and busy ("Saving…").
+- After a save, the keyboard moves to the next control, and the big line is read out by screen readers.
+- Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
+- Undo is better than "Are you sure?".
+- Native controls first: a real date field, a real select.
+
+## Words
+
+Short, plain and friendly. Say what to do ("Get your assisted delivery signed"), not what the system thinks ("Status: pending"). Buttons name their action. Put a time in words: "until 9:40 tonight". A deadline at 1 am is "tonight", not "tomorrow".
+
+## Logo
+
+An original white stallion (`Stallion` in `components/icon.tsx`), always white on the accent color. Never use the logo of a school or a team. There is no mascot.
+
+## Never
+
+Gradients, glows, glass effects, emoji as icons, small labels above headings, stripes on one side of a box, invented numbers or reviews, streaks or leaderboards.

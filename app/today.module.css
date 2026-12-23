@@ -1,0 +1,19 @@
+.list { display: grid; gap: var(--space-4); margin-top: var(--space-7); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.two > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.log { margin-top: var(--space-6); }
+
+.wait > span { display: block; border-radius: var(--round-xl); background: var(--mist); animation: breathe 1.4s ease-in-out infinite alternate; }
+.wait > .title { width: min(360px, 80%); height: 60px; border-radius: var(--round-m); }
+.wait > .line { width: min(300px, 65%); height: 26px; margin-top: var(--space-4); border-radius: var(--round-s); }
+.wait .hero { height: 318px; }
+.wait .tile { height: 200px; }
+.wait .hero, .wait .tile { display: block; border-radius: var(--round-xl); background: var(--mist); animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { to { background: var(--pale); } }
+
+@media (max-width: 640px) {
+  .list { margin-top: 28px; }
+  .list, .two { gap: var(--space-3); }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .wait .hero { height: 370px; }
+}

@@ -1,0 +1,26 @@
+const PATHS = {
+  today: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  cases: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
+  duty: <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M8 3v4M16 3v4" /></>,
+  settings: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.6" /><circle cx="9" cy="17" r="2.6" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+};
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 22, weight = 2.2 }: { name: IconName; size?: number; weight?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round">
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+/** The logo: an original white stallion. Always white on the accent color. */
+export function Stallion({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" className={className}>
+      <path fill="currentColor" fillRule="evenodd" d="M17 98C14 66 26 35 52 19.5L53.5 5C61 9 65.5 14.5 67.5 22C74.5 27 78.5 33 81.5 41L92 62.5C94.3 67.5 93 72.5 88.7 74.4C84.5 76.2 80 75 76 72.3C71.5 69.8 65.5 69.6 61 71.8C57.6 77 58.6 82 62 87.5L47.2 90.6C46.2 64 52.4 45 64.5 29.5C49.6 41.6 41.8 62 42.6 91.8L33.8 94C33 62 42 39.6 58.5 22.6C38.4 35.6 28.4 60 28.8 95.2ZM66 36.4C69.6 35.2 73.4 37 74.6 40.8C70.8 41.8 67.2 40.2 66 36.4Z" />
+    </svg>
+  );
+}

@@ -1,0 +1,35 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { Icon, Stallion, type IconName } from './icon';
+import css from './nav.module.css';
+
+const TABS: { href: string; label: string; icon: IconName }[] = [
+  { href: '/', label: 'Today', icon: 'today' },
+  { href: '/cases', label: 'Cases', icon: 'cases' },
+  { href: '/duty', label: 'Duty', icon: 'duty' },
+];
+
+export function Nav({ badge }: { badge: ReactNode }) {
+  const path = usePathname();
+  const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined);
+  return (
+    <header className={css.side}>
+      <div className={css.top}>
+        <Link href="/" className={css.brand}><Stallion className={css.mark} /><span>Case Tracker</span></Link>
+        <Link href="/settings" prefetch={false} className={css.gear} aria-label="Settings" aria-current={current('/settings')}><Icon name="settings" size={24} /></Link>
+        <Link href="/log" prefetch={false} className={`btn white ${css.log}`} aria-current={current('/log')}><Icon name="plus" size={20} weight={2.8} />Log a case</Link>
+      </div>
+      <nav aria-label="Main" className={css.tabs}>
+        {TABS.map((t) => (
+          <Link key={t.href} href={t.href} prefetch={false} className={css.tab} aria-current={current(t.href)}>
+            <Icon name={t.icon} />{t.label}{t.href === '/' && badge}
+          </Link>
+        ))}
+      </nav>
+      <Stallion className={css.horse} />
+    </header>
+  );
+}

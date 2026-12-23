@@ -1,0 +1,56 @@
+/* Tokens. What each one is for, and the rules around them, are in DESIGN.md. */
+:root {
+  --blue: #1A5AE0; --blue-press: #1347BE; --navy: #0C2F7E; --navy-soft: rgb(12 47 126 / 0.35);
+  --ink: #0E1B33; --grey: #55657F; --white: #FFFFFF; --mist: #F1F5FC; --pale: #DCE7FB; --field: #6583C8; --select: #BFD4FB;
+  --on-navy: #D5E1FB; --on-navy-line: rgb(255 255 255 / 0.6); --on-navy-fill: rgb(255 255 255 / 0.2);
+
+  --text-s: 0.9375rem; --text-m: 1.0625rem; --text-l: 1.125rem; --text-lead: 1.25rem;
+  --title-s: 1.625rem; --title-m: 2.375rem; --title-l: 3.75rem; --figure: 9.375rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 40px; --space-8: 72px;
+  --round-s: 14px; --round-m: 18px; --round-l: 24px; --round-xl: 32px; --round-full: 99px;
+  --shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  --quick: 150ms; --slow: 600ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (max-width: 900px) { :root { --title-l: 2.75rem; --text-lead: 1.125rem; } }
+@media (max-width: 640px) { :root { --title-m: 1.875rem; --figure: 6.5rem; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 var(--text-l) / 1.45 var(--font), 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+h1 { font-size: var(--title-l); line-height: 1; letter-spacing: -0.04em; }
+h2 { font-size: var(--title-s); line-height: 1.12; letter-spacing: -0.03em; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; flex: none; }
+::selection { background: var(--select); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+main:focus { outline: none; }
+
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; padding: var(--space-4); }
+main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(--space-7) var(--space-7) var(--space-8); }
+.lead { margin-top: var(--space-3); font-size: var(--text-lead); color: var(--grey); }
+.tile { border-radius: var(--round-xl); background: var(--mist); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-5); border: 2px solid transparent; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background-color var(--quick), transform var(--quick); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.7; cursor: default; transform: none; }
+.solid { background: var(--blue); color: var(--white); }
+.solid:hover:enabled, a.solid:hover { background: var(--blue-press); }
+.white { background: var(--white); color: var(--navy); }
+.outline { border-color: var(--blue); background: var(--white); color: var(--blue); }
+.white:hover, .outline:hover { background: var(--pale); }
+.ghost { border-color: var(--on-navy-line); background: transparent; color: var(--white); }
+.ghost:hover { background: var(--on-navy-fill); }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; padding: var(--space-3) var(--space-5); border-radius: var(--round-full); background: var(--ink); color: var(--white); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+@media (max-width: 1100px) { main { padding: var(--space-7) var(--space-5) var(--space-7) 44px; } }
+@media (max-width: 900px) { .shell { display: block; padding: var(--space-2); } main { max-width: 760px; margin: 0 auto; padding: var(--space-6) var(--space-4) 48px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
