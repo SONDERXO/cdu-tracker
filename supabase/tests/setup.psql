@@ -1,0 +1,70 @@
+-- Shared by every test file. All people here are invented. The test file rolls everything back.
+\set QUIET 1
+set client_min_messages = warning;
+create extension if not exists pgtap with schema extensions;
+create schema tests;
+
+create table tests.people (name text primary key, id uuid not null default gen_random_uuid());
+insert into tests.people (name) values
+  ('ana'), ('ben'), ('carla'),          -- students: ana and ben in section A, carla in section B
+  ('reyes'), ('lim'), ('santos'),       -- teachers: reyes has A, lim has B, santos is not approved yet
+  ('ada');                              -- admin
+create function tests.id(who text) returns uuid language sql stable as 'select id from tests.people where name = who';
+
+insert into auth.users (id, email) select id, name || '@example.test' from tests.people;
+insert into public.batches (id, name) values
+  ('00000000-0000-0000-0000-0000000000b1', 'Batch 1'), ('00000000-0000-0000-0000-0000000000b2', 'Batch 2');
+insert into public.sections (id, batch_id, name, year_level) values
+  ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000b1', 'A', 3),
+  ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b2', 'B', 3);
+insert into public.profiles (id, name, email, role, section_id)
+  select id, name, name || '@example.test', 'student', case name when 'carla' then '00000000-0000-0000-0000-00000000000b' else '00000000-0000-0000-0000-00000000000a' end::uuid
+  from tests.people where name in ('ana', 'ben', 'carla');
+insert into public.profiles (id, name, email, role, approved, is_admin)
+  select id, name, name || '@example.test', 'teacher', name <> 'santos', name = 'ada'
+  from tests.people where name in ('reyes', 'lim', 'santos', 'ada');
+insert into public.section_teachers (section_id, teacher_id) values
+  ('00000000-0000-0000-0000-00000000000a', tests.id('reyes')),
+  ('00000000-0000-0000-0000-00000000000a', tests.id('santos')),
+  ('00000000-0000-0000-0000-00000000000b', tests.id('lim'));
+
+-- Everything after this call runs as that person, the way the site would.
+create function tests.be(who text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', tests.id(who), 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+-- The least a complete entry needs.
+create function tests.fields(req text) returns jsonb language sql stable as $$
+  select coalesce(jsonb_object_agg(d.key, coalesce(d.options ->> 0, 'Example')) filter (where d.required), '{}')
+    || case when r.unit = 'caseLoad' then '{"pov1Date":"2026-01-05","pov2Date":"2026-01-06","soapie1Date":"2026-01-05","soapie2Date":"2026-01-06"}'::jsonb else '{}' end
+  from public.requirements r left join public.field_definitions d on d.key = any (r.guidebook_fields)
+  where r.id = req group by r.unit
+$$;
+
+create function tests.log(who text, req text, state text default 'submitted', extra jsonb default '{}') returns uuid language plpgsql as $$
+declare new_id uuid;
+begin
+  perform tests.be(who);
+  insert into public.entries (requirement_id, status, occurred_at, fields)
+    values (req, state, now() - interval '1 hour', tests.fields(req) || extra) returning id into new_id;
+  return new_id;
+end $$;
+
+create function tests.review(who text, entry uuid, decision text default 'verified', remark text default null) returns void language plpgsql as $$
+begin
+  perform tests.be(who);
+  perform public.review_entry(entry, (select version from public.entries where id = entry), decision, remark);
+end $$;
+
+create function tests.verified(who text, req text, times int default 1) returns void language plpgsql as $$
+begin
+  for i in 1..times loop
+    perform tests.review(case who when 'carla' then 'lim' else 'reyes' end, tests.log(who, req));
+  end loop;
+end $$;
+
+grant usage on schema tests to authenticated, anon;
+grant select on tests.people to authenticated, anon;
+grant execute on all functions in schema tests to authenticated;
