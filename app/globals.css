@@ -55,6 +55,8 @@ svg { display: block; flex: none; }
 ::selection { background: var(--select); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 main:focus { outline: none; }
+/* A field shows focus on its own border, without the ring. `:enabled` makes this stronger than the border of the field itself. */
+:is(input:not([type='checkbox'], [type='radio']), select, textarea):enabled:focus-visible { outline: none; border-color: var(--link); }
 
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: var(--screen); padding: var(--space-4); }
 main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(--space-7) var(--space-7) var(--space-8); }

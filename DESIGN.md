@@ -74,7 +74,7 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 - Four button styles: `solid` (the main action), `outline` (second action), `white` and `ghost` (the same two on a dark tile). One main action per tile.
 - Everything you can press is at least 44 px high and wide on phones, after zoom. Use `--tap`.
-- Every control shows hover, press, keyboard focus and busy ("Saving…").
+- Every control shows hover, press, keyboard focus and busy ("Saving…"). A text field shows focus only in the color of its border, without the ring.
 - After a save, the keyboard moves to the next control, and the big line is read out by screen readers.
 - Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
 - Undo is better than "Are you sure?".
