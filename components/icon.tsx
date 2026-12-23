@@ -1,5 +1,6 @@
 const PATHS = {
   today: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  todo: <path d="M4 7l1.8 1.8L9 5.5M12.5 7H20M4 16.5l1.8 1.8L9 15M12.5 16.5H20" />,
   cases: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
   duty: <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M8 3v4M16 3v4" /></>,
   morning: <path d="M7 17a5 5 0 0 1 10 0M3 17h1.5M19.5 17H21M12 5v3M5 9.5l1.8 1.8M19 9.5l-1.8 1.8M5 21h14" />,

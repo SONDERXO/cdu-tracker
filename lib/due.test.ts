@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dueLine, dueShort, upcoming } from './due.ts';
+import { closeBy, dueLine, dueShort, upcoming } from './due.ts';
 
 const today = '2027-01-13';
 
@@ -24,4 +24,10 @@ test('Today lists open work from two weeks before, the most urgent first, and la
   const items = [item('late'), item('soon'), item('two-weeks'), item('later'), item('finished', 1), item('no-date')];
   const due = { soon: '2027-01-14', late: '2027-01-01', 'two-weeks': '2027-01-27', later: '2027-01-28', finished: '2027-01-14' };
   assert.deepEqual(upcoming(items, due, today).map((t) => [t.item.id, t.day]), [['late', '2027-01-01'], ['soon', '2027-01-14'], ['two-weeks', '2027-01-27']]);
+});
+
+test('Today shows a to-do from three days before, and until it is done', () => {
+  const todo = (id: string, day: string | null, done = false) => ({ id, day, done });
+  const all = [todo('late', '2027-01-10'), todo('in three days', '2027-01-16'), todo('in four days', '2027-01-17'), todo('no date', null), todo('ticked', '2027-01-13', true)];
+  assert.deepEqual(closeBy(all, today).map((t) => t.id), ['late', 'in three days']);
 });
