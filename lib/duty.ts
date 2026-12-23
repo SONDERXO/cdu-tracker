@@ -47,12 +47,14 @@ export const nextDuty = (plan: Plan, today: string) => Object.keys(plan).filter(
 /** Duty today and tomorrow, for the Today screen. Two days in the same place and shift show once. */
 export const soon = (plan: Plan, today: string) => [today, plus(today, 1)].filter((day, i) => plan[day] && !(i && same(plan[day], plan[today])));
 
-/** "Operating Room on Friday" */
-export function headline(area: Area, day: string, today: string) {
+/** "today", "tomorrow", "on Friday" or "on January 20", for a day that is not over. */
+export function onDay(day: string, today: string) {
   const away = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
-  const when = away === 0 ? 'today' : away === 1 ? 'tomorrow' : `on ${words(day, away < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' })}`;
-  return `${AREAS[area].name} ${when}`;
+  return away === 0 ? 'today' : away === 1 ? 'tomorrow' : `on ${words(day, away < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' })}`;
 }
+
+/** "Operating Room on Friday" */
+export const headline = (area: Area, day: string, today: string) => `${AREAS[area].name} ${onDay(day, today)}`;
 
 export type Need = { id: string; name: string; n: number };
 export const needs = (area: Area, board: { id: string; name: string; done: number; required: number }[]): Need[] =>

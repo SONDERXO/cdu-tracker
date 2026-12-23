@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { closeBy, dueLine, dueShort, upcoming } from './due.ts';
+import { closeBy, dated, dueLine, dueShort, upcoming } from './due.ts';
 
 const today = '2027-01-13';
 
@@ -17,6 +17,12 @@ test('a due date in a list', () => {
   assert.equal(dueShort('2027-01-14', today), 'Due tomorrow');
   assert.equal(dueShort('2027-01-22', today), 'Due Jan 22');
   assert.equal(dueShort('2027-01-12', today), 'Was due Jan 12');
+});
+
+test('the to-do list has all open work with a due date, however far away', () => {
+  const item = (id: string, done = 0) => ({ id, done, required: 1 });
+  const due = { far: '2027-06-01', late: '2027-01-01', finished: '2027-01-14' };
+  assert.deepEqual(dated([item('far'), item('late'), item('finished', 1), item('no-date')], due).map((t) => [t.item.id, t.day]), [['late', '2027-01-01'], ['far', '2027-06-01']]);
 });
 
 test('Today lists open work from two weeks before, the most urgent first, and late work until it is done', () => {

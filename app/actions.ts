@@ -108,9 +108,13 @@ export async function tickTopic(requirement_id: string, item: string, on: boolea
   return finish(error?.code === '23505' ? null : error); // already ticked on another device
 }
 
-export async function addTodo(text: string, day: string): Promise<string | null> {
-  if (!text.trim()) return 'Write what you want to do.';
-  return finish((await (await connect()).from('todos').insert({ text: text.trim(), day: day || null })).error);
+/** Saves a new to-do, or changes the one with this id. An empty `day` means no due date. */
+export async function saveTodo(id: string | null, text: string, day: string): Promise<string | null> {
+  const row = { text: text.trim(), day: day || null }, todos = (await connect()).from('todos');
+  if (!row.text) return 'Write what you want to do.';
+  if (!id) return finish((await todos.insert(row)).error);
+  const { data, error } = await todos.update(row).eq('id', id).select('id');
+  return finish(error, data);
 }
 
 export async function tickTodo(id: string, done: boolean): Promise<string | null> {

@@ -1,3 +1,4 @@
+import { onDay } from './duty.ts';
 import { left } from './progress.ts';
 import { timeOf } from './time.ts';
 
@@ -20,4 +21,14 @@ export function casesLine(rows: { name: string; done: number; required: number }
   if (open === all) return 'It starts with the first one. Pick an empty block to log\u00a0it.';
   if (open <= all / 2) return 'Halfway there. Pick an empty block to log the\u00a0next.';
   return 'Finished one? Pick an empty block to log\u00a0it.';
+}
+
+/** What comes first on the to-do list. */
+export function todoLine(todos: { day: string | null; done: boolean }[], today: string) {
+  const open = todos.filter((t) => !t.done), days = open.flatMap((t) => t.day ?? []).sort(), [first] = days;
+  if (!open.length) return todos.length ? 'All ticked off. Nice\u00a0work.' : 'Write down what you must not\u00a0forget.';
+  if (!first) return 'No dates, so no\u00a0rush.';
+  const late = first < today, n = days.filter((d) => (late ? d < today : d === first)).length;
+  const who = open.length === 1 ? 'It is' : n > 1 ? `${n} are` : first <= today ? 'One is' : 'The next one is';
+  return `${who} ${late ? `past ${n > 1 ? 'their' : 'its'} due\u00a0date` : `due ${onDay(first, today).replaceAll(' ', '\u00a0')}`}.`;
 }

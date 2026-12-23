@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 
 /** Runs a server action. The action returns what went wrong, or null. A lost connection also becomes a message, so the page never crashes. */
 export function useSave() {
@@ -35,5 +35,25 @@ export function useFocusOnChange<T extends HTMLElement>(step: string) {
     last.current = step;
     box.current?.querySelector<HTMLElement>('input, button, a')?.focus();
   }, [step]);
+  return box;
+}
+
+/** What is marked with `data-line` glides to its new place. The lines themselves move, so a tap still counts meanwhile. The browser's own view transitions move pictures of them, and lose the tap. */
+export function useGlide<T extends HTMLElement>() {
+  const box = useRef<T>(null), places = useRef<Map<string, number>>(null);
+  useLayoutEffect(() => {
+    const list = box.current!, lines = [...list.querySelectorAll<HTMLElement>('[data-line]')], was = places.current;
+    for (const a of list.getAnimations()) a.cancel(); // its final height counts, not the one on the way
+    const height = list.offsetHeight;
+    places.current = new Map([['', height], ...lines.map((e): [string, number] => [e.dataset.line!, e.offsetTop])]);
+    if (!was || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const how = { duration: 300, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
+    for (const e of lines) {
+      const from = was.get(e.dataset.line!);
+      if (from === undefined) e.animate({ opacity: [0, 1] }, how);
+      else if (from !== e.offsetTop) e.animate({ transform: [`translateY(${from - e.offsetTop}px)`, 'none'] }, { ...how, composite: 'add' }); // "add" carries on from a glide that still runs
+    }
+    if (was.get('') !== height) list.animate({ height: [`${was.get('')}px`, `${height}px`] }, how);
+  });
   return box;
 }

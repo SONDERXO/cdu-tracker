@@ -70,6 +70,8 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 `--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed, also their own to-do. It uses the blues, never blocks a click, and is for those moments only. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
 
+Lines of a list glide to their new place in 300 ms (`useGlide` in `components/hooks.ts`), so a student sees where something went. A tap must still count while they move, so never use the browser's view transitions for this. A ticked line stays 0.7 seconds first: the next one must not jump away from under a quick finger.
+
 ## Controls and states
 
 - Four button styles: `solid` (the main action), `outline` (second action), `white` and `ghost` (the same two on a dark tile). One main action per tile.
@@ -78,7 +80,8 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 - After a save, the keyboard moves to the next control, and the big line is read out by screen readers.
 - Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
 - Undo is better than "Are you sure?".
-- Native controls first: a real date field, a real select.
+- What a student wrote opens in its place when they tap it. "Remove" is in there, so one wrong tap deletes nothing.
+- Native controls first: a real date field, a real select. The likely days (today, tomorrow, next week) come before the calendar.
 
 ## Words
 

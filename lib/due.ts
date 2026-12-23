@@ -14,9 +14,14 @@ export const dueLine = (day: string, today: string) =>
 export const dueShort = (day: string, today: string) =>
   `${day < today ? 'Was due' : 'Due'} ${day === today ? 'today' : day === plus(today, 1) ? 'tomorrow' : words(day, { month: 'short', day: 'numeric' })}`;
 
-/** Open work that is due soon or late, the most urgent first. `due` holds a day for each requirement id. */
-export const upcoming = <T extends { id: string; done: number; required: number }>(items: T[], due: Record<string, string>, today: string) =>
-  items.filter((r) => left(r) && due[r.id] && due[r.id] <= plus(today, AHEAD)).map((item) => ({ item, day: due[item.id] })).sort((a, b) => a.day.localeCompare(b.day));
+type Work = { id: string; done: number; required: number };
+/** Open work with a due date, the most urgent first. `due` holds a day for each requirement id. */
+export const dated = <T extends Work>(items: T[], due: Record<string, string>) =>
+  items.filter((r) => left(r) && due[r.id]).map((item) => ({ item, day: due[item.id] })).sort((a, b) => a.day.localeCompare(b.day));
+
+/** Only what is due soon or late. */
+export const upcoming = <T extends Work>(items: T[], due: Record<string, string>, today: string) =>
+  dated(items, due).filter(({ day }) => day <= plus(today, AHEAD));
 
 /** The student's own open to-dos that are due soon or late. */
 export const closeBy = <T extends { day: string | null; done: boolean }>(todos: T[], today: string) =>

@@ -81,11 +81,11 @@ export const getDue = cache(async (): Promise<Record<string, string>> =>
   Object.fromEntries(need<{ requirement_id: string; day: string }[]>(await (await connect()).from('due_dates').select('requirement_id, day')).map((d) => [d.requirement_id, d.day])));
 
 export type Todo = { id: string; text: string; day: string | null; done: boolean };
-/** The student's own to-dos: the open ones and what was ticked today, with the nearest date first and the ticked ones last. */
+/** The student's own to-dos: the open ones and what was ticked today, the nearest date first. */
 export const getTodos = cache(async (): Promise<Todo[]> =>
   need<{ id: string; text: string; day: string | null; done_at: string | null }[]>(await (await connect()).from('todos').select('id, text, day, done_at')
     .or(`done_at.is.null,done_at.gte."${instant(dayOf(Date.now()))}"`).order('day', { nullsFirst: false }).order('created_at'))
-    .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })).sort((a, b) => Number(a.done) - Number(b.done)));
+    .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })));
 
 export const getSections = async () =>
   need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));

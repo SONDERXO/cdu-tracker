@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { casesLine, caughtUp, greeting, logLine } from './voice.ts';
+import { casesLine, caughtUp, greeting, logLine, todoLine } from './voice.ts';
 
 const at = (hour: string) => Date.parse(`2027-01-13T${hour}:00+08:00`);
 
@@ -27,4 +27,19 @@ test('the PRC line follows the progress, and names the last case', () => {
   assert.equal(casesLine(rows(3, 2)), 'One more cord care. You’ve got\u00a0this.');
   assert.match(casesLine(rows(3, 5)), /celebrate/);
   assert.match(casesLine(rows(5, 0)), /Halfway/, 'extra cases of one type do not count for another');
+});
+
+test('the to-do line says what comes first', () => {
+  const line = (...days: (string | null)[]) => todoLine(days.map((day) => ({ day, done: false })), '2027-01-13').replaceAll('\u00a0', ' ');
+  assert.equal(line('2027-01-15', null, '2027-01-10'), 'One is past its due date.');
+  assert.equal(line('2027-01-12', null, '2027-01-10'), '2 are past their due date.');
+  assert.equal(line('2027-01-13', '2027-01-15'), 'One is due today.');
+  assert.equal(line('2027-01-13', '2027-01-13'), '2 are due today.');
+  assert.equal(line('2027-01-15', '2027-01-20'), 'The next one is due on Friday.');
+  assert.equal(line('2027-01-14', '2027-01-14', null), '2 are due tomorrow.');
+  assert.equal(line('2027-01-10'), 'It is past its due date.');
+  assert.equal(line('2027-02-01'), 'It is due on February 1.');
+  assert.equal(line(null, null), 'No dates, so no rush.');
+  assert.match(todoLine([], '2027-01-13'), /Write down/);
+  assert.match(todoLine([{ day: '2027-01-10', done: true }], '2027-01-13'), /Nice/);
 });
