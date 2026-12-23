@@ -6,7 +6,7 @@
 .top button:hover { background: var(--pale); }
 .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .week { padding-bottom: 6px; font-size: var(--text-s); font-weight: 600; color: var(--grey); text-align: center; }
-.day { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60px; padding: 0; border: 2px solid transparent; border-radius: 20px; background: transparent; background-clip: padding-box; line-height: 1.15; font-weight: 500; }
+.day { display: flex; flex-direction: column; align-items: center; justify-content: center; height: min(60px, var(--row) + 2px); padding: 0; border: 2px solid transparent; border-radius: 20px; background: transparent; background-clip: padding-box; line-height: 1.15; font-weight: 500; }
 .day small { font-size: var(--text-s); font-weight: 600; }
 .day:disabled { color: var(--ink); cursor: default; }
 .past:disabled { color: var(--grey); }

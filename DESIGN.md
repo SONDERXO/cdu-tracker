@@ -19,6 +19,8 @@ A blue and white tool that tells a nursing student what to do next. It is a webs
 
 `--zoom` in `app/globals.css` sets the size of everything: 0.8 on laptops, 0.9 at 900 px and below. Every size in this file is before zoom, so 18 px text shows as 14.4 px on a laptop. Use `--screen` for the height of the window, never `100dvh`.
 
+A screen that nearly fits must fit. In laptop windows of 840 px high and less, `--space-7`, `--row` and `--title-l` shrink in steps, and only at 640 px and less does `--zoom`. Use those tokens for the space between parts and for lines of a list, not fixed sizes. Long lists on a phone may scroll.
+
 ## Color
 
 Color has a meaning. It always comes with a word or an icon too, so nobody has to rely on color.

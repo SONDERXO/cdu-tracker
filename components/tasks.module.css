@@ -1,4 +1,4 @@
-.focus { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'say time' 'act time'; gap: var(--space-6) 48px; padding: var(--space-7); background: var(--navy); color: var(--white); }
+.focus { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'say time' 'act time'; gap: var(--space-6) 48px; padding: max(var(--space-6), var(--space-7)); background: var(--navy); color: var(--white); }
 .focus :focus-visible { outline-color: var(--white); }
 .say { grid-area: say; }
 .say h2 { font-size: var(--title-m); }

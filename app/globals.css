@@ -1,7 +1,7 @@
 /* Tokens. What each one is for, and the rules around them, are in DESIGN.md. */
 :root {
-  /* The size of everything. `--screen` is the full height of the window at that size, `--tap` the smallest thing to press. */
-  --zoom: 0.8; --screen: calc(100dvh / var(--zoom)); --tap: 46px;
+  /* The size of everything. `--screen` is the full height of the window at that size, `--tap` the smallest thing to press, `--row` one line of a list or a form. */
+  --zoom: 0.8; --screen: calc(100dvh / var(--zoom)); --tap: 46px; --row: 66px;
   --blue: #1A5AE0; --blue-press: #1347BE; --navy: #0C2F7E; --navy-soft: color-mix(in srgb, var(--navy) 35%, transparent);
   --ink: #0E1B33; --grey: #55657F; --white: #FFFFFF; --mist: #F1F5FC; --pale: #DCE7FB; --field: #6583C8; --select: #BFD4FB;
   --page: var(--white); --raised: var(--white); --link: var(--blue); /* these three change in the dark */
@@ -16,6 +16,10 @@
   --quick: 150ms; --slow: 600ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (max-width: 900px) { :root { --zoom: 0.9; --tap: 49px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
+/* A short laptop window: less empty space, then a little smaller, so a screen that nearly fits does fit. */
+@media (min-width: 901px) and (max-height: 840px) { :root { --title-l: 3.25rem; --space-7: 28px; --row: 56px; } }
+@media (min-width: 901px) and (max-height: 690px) { :root { --title-l: 2.875rem; --space-7: 20px; --row: 50px; --tap: 42px; } }
+@media (min-width: 901px) and (max-height: 640px) { :root { --zoom: 0.76; --space-7: 16px; --row: 48px; } }
 @media (max-width: 640px) { :root { --title-m: 1.875rem; --figure: 6.5rem; } }
 
 /* The look a student picked. app/(app)/layout.tsx puts it on the page. */
@@ -74,5 +78,6 @@ main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(-
 .skip:focus { transform: none; }
 
 @media (max-width: 1100px) { main { padding: var(--space-7) var(--space-5) var(--space-7) 44px; } }
-@media (max-width: 900px) { .shell { display: block; padding: var(--space-2); } main { max-width: 760px; margin: 0 auto; padding: var(--space-6) var(--space-4) 48px; } }
+@media (max-width: 900px) { .shell { display: block; padding: var(--space-2); } main { max-width: 760px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-4); } }
+@media (min-width: 901px) and (max-height: 840px) { main { padding-block: var(--space-7) 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
