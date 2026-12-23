@@ -1,10 +1,12 @@
 /* Tokens. What each one is for, and the rules around them, are in DESIGN.md. */
 :root {
+  /* The size of everything. `--screen` is the full height of the window at that size, `--tap` the smallest thing to press. */
+  --zoom: 0.8; --screen: calc(100dvh / var(--zoom)); --tap: 46px;
   --blue: #1A5AE0; --blue-press: #1347BE; --navy: #0C2F7E; --navy-soft: rgb(12 47 126 / 0.35);
   --ink: #0E1B33; --grey: #55657F; --white: #FFFFFF; --mist: #F1F5FC; --pale: #DCE7FB; --field: #6583C8; --select: #BFD4FB;
   --on-navy: #D5E1FB; --on-navy-line: rgb(255 255 255 / 0.6); --on-navy-fill: rgb(255 255 255 / 0.2);
 
-  --text-s: 0.9375rem; --text-m: 1.0625rem; --text-l: 1.125rem; --text-lead: 1.25rem;
+  --text-s: 1rem; --text-m: 1.0625rem; --text-l: 1.125rem; --text-lead: 1.25rem;
   --title-s: 1.625rem; --title-m: 2.375rem; --title-l: 3.75rem; --figure: 9.375rem;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 40px; --space-8: 72px;
@@ -12,12 +14,12 @@
   --shadow: 0 1px 4px rgb(0 0 0 / 0.12);
   --quick: 150ms; --slow: 600ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@media (max-width: 900px) { :root { --title-l: 2.75rem; --text-lead: 1.125rem; } }
+@media (max-width: 900px) { :root { --zoom: 0.9; --tap: 49px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
 @media (max-width: 640px) { :root { --title-m: 1.875rem; --figure: 6.5rem; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--white); color: var(--ink); font: 400 var(--text-l) / 1.45 var(--font), 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+body { zoom: var(--zoom); margin: 0; background: var(--white); color: var(--ink); font: 400 var(--text-l) / 1.45 var(--font), 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, p { margin: 0; }
 h1, h2 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: var(--title-l); line-height: 1; letter-spacing: -0.04em; }
@@ -31,12 +33,12 @@ svg { display: block; flex: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 main:focus { outline: none; }
 
-.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; padding: var(--space-4); }
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: var(--screen); padding: var(--space-4); }
 main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(--space-7) var(--space-7) var(--space-8); }
 .lead { margin-top: var(--space-3); font-size: var(--text-lead); color: var(--grey); }
 .tile { border-radius: var(--round-xl); background: var(--mist); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-5); border: 2px solid transparent; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background-color var(--quick), transform var(--quick); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: max(48px, var(--tap)); padding: 0 var(--space-5); border: 2px solid transparent; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background-color var(--quick), transform var(--quick); }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.7; cursor: default; transform: none; }
 .solid { background: var(--blue); color: var(--white); }

@@ -1,6 +1,6 @@
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px var(--space-5); }
 .seg { display: flex; padding: 5px; border-radius: var(--round-full); background: var(--pale); }
-.seg a { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); height: 46px; padding: 0 22px; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; }
+.seg a { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); height: var(--tap); padding: 0 22px; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; }
 .seg span { color: var(--grey); }
 .seg [aria-current] { background: var(--white); box-shadow: var(--shadow); }
 .seg [aria-current] span { color: var(--blue); }
@@ -38,7 +38,7 @@
 .dots i { width: 22px; height: 22px; border-radius: 7px; background: var(--pale); }
 .dots .on { background: var(--blue); }
 
-.back { display: inline-flex; align-items: center; gap: 6px; height: 46px; margin: -24px 0 6px -4px; font-weight: 600; color: var(--blue); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: var(--tap); margin: -24px 0 6px -4px; font-weight: 600; color: var(--blue); }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 36px 0 0; padding: 0; list-style: none; }
 .three .block { height: 168px; padding: var(--space-5); border-radius: var(--round-xl); font-size: var(--text-l); }
 .three .block strong { font-size: 28px; letter-spacing: -0.03em; }
@@ -87,7 +87,7 @@
 @media (max-width: 900px) {
   .back { margin-top: -12px; }
   .board { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 30px; }
-  .type { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: var(--space-1); }
+  .type { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); margin-bottom: var(--space-1); }
   .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
   .block { height: 98px; padding: 13px; border-radius: 20px; font-size: var(--text-s); }
   .block strong { font-size: 18px; }

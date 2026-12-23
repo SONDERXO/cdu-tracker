@@ -15,6 +15,10 @@ A blue and white tool that tells a nursing student what to do next. It is a webs
 5. The menu is a blue panel on the left, and a blue header at 900 px and below. No hidden menu, no bottom tab bar.
 6. Reading order, keyboard order and visual order are the same.
 
+## Size
+
+`--zoom` in `app/globals.css` sets the size of everything: 0.8 on laptops, 0.9 at 900 px and below. Every size in this file is before zoom, so 18 px text shows as 14.4 px on a laptop. Use `--screen` for the height of the window, never `100dvh`.
+
 ## Color
 
 Color has a meaning. It always comes with a word or an icon too, so nobody has to rely on color.
@@ -49,7 +53,7 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 | `--text-lead` | 20 px, 18 px on phones | The sentence under the big line |
 | `--text-l` | 18 px | Text |
 | `--text-m` | 17 px | Buttons |
-| `--text-s` | 15 px | Smallest text anywhere |
+| `--text-s` | 16 px | Smallest text anywhere |
 | `--figure` | 150 px, 104 px on phones | The countdown only |
 
 ## Space, corners, depth
@@ -65,7 +69,7 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 ## Controls and states
 
 - Four button styles: `solid` (the main action), `outline` (second action), `white` and `ghost` (the same two on a dark tile). One main action per tile.
-- Everything you can press is at least 44 px high and wide on phones.
+- Everything you can press is at least 44 px high and wide on phones, after zoom. Use `--tap`.
 - Every control shows hover, press, keyboard focus and busy ("Saving…").
 - After a save, the keyboard moves to the next control, and the big line is read out by screen readers.
 - Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
