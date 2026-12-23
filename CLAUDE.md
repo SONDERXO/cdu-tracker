@@ -8,6 +8,7 @@ It is each student's own to-do list and case tracker, a nicer version of the Col
 
 - Read `DESIGN.md` before you change anything people see.
 - Start the site: `npx supabase start`, then `npm run dev`. The first time, put `SUPABASE_URL` and `SUPABASE_KEY` (the API URL and the publishable key from `npx supabase status`) in `.env.local`.
+- Google sign-in on this computer needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local`, then `npx supabase stop` and `npx supabase start`. Never put them in the repository. Only addresses of 8 digits at `@cdu.edu.ph` become students.
 - The login page has two practice students in development, from `supabase/seed.sql`. All their data is invented.
 - `npm test` checks the logic. `npm run build` must pass before a step is done.
 - The database needs Docker Desktop. `npx supabase db reset` rebuilds it from `supabase/migrations`, `npm run test:db` checks its rules.
