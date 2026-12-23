@@ -21,3 +21,9 @@ export function casesLine(rows: { name: string; done: number; required: number }
   if (open <= all / 2) return 'Halfway there. Pick an empty block to log the\u00a0next.';
   return 'Finished one? Pick an empty block to log\u00a0it.';
 }
+
+/** Under "Cord care. Done." */
+export function finishLine(track: 'PRC' | 'COLLEGE', open: number) {
+  const [name, word] = track === 'PRC' ? ['PRC', 'case'] : ['College', 'requirement'];
+  return open ? `${open} ${name} ${word}${open > 1 ? 's' : ''} to\u00a0go.` : `That was your last ${name} ${word}. You did\u00a0it.`;
+}
