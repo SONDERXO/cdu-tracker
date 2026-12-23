@@ -20,7 +20,7 @@ const SAFE = [
   ['Use your own phone or laptop', 'The file has your classmates’ names in\u00a0it.'],
   ['Download the file', 'In Google Sheets: File, Download, Microsoft Excel\u00a0(.xlsx).'],
   ['Choose it here', 'It stays on your device. Only your counts are\u00a0saved.'],
-  ['Check your name and counts', 'Untick what is\u00a0wrong.'],
+  ['Check the list before you save', 'Make sure it’s your name. Uncheck any case that’s\u00a0wrong.'],
   ['Delete the file', 'Do not send it to\u00a0anyone.'],
 ];
 
@@ -130,9 +130,9 @@ export function ExcelImport({ me, items }: { me: string; items: Item[] }) {
           <p className={cases.big}><strong>{n}</strong><span>new from<br />your file</span></p>
           {lines.length ? (
             <>
-              <div className={css.low}><h2>Check the list&nbsp;first</h2><p>Untick what is not right. The rest counts right&nbsp;away.</p></div>
+              <div className={css.low}><h2>Check the list&nbsp;first</h2><p>Uncheck any case that’s wrong. The rest counts right&nbsp;away.</p></div>
               <div>
-                <button type="button" className={`btn white ${css.wide}`} disabled={saving || !n} onClick={() => save(() => importCases(counts), () => setAdded(n))}>{saving ? 'Saving…' : n ? `Add ${n === 1 ? 'it' : `these ${n}`}` : 'Nothing ticked'}</button>
+                <button type="button" className={`btn white ${css.wide}`} disabled={saving || !n} onClick={() => save(() => importCases(counts), () => setAdded(n))}>{saving ? 'Saving…' : n ? `Add ${n === 1 ? 'it' : `these ${n}`}` : 'Nothing checked'}</button>
                 <Problem text={error} />
               </div>
             </>
@@ -173,7 +173,7 @@ function compare(items: Item[], row: Row) {
     if (add) lines.push({ key: item.id, item, add, sure: true, text: total >= 50 ? 'Complete in Excel' : `${total} in Excel, ${have || 'none'} here${total > item.required ? `, ${item.required} needed` : ''}` });
     else if (total) here++;
     const odd = unclear.filter((u) => u.id === item.id).map((u) => u.text);
-    if (odd.length && have + add < item.required) lines.push({ key: `${item.id}?`, item, add: 1, sure: false, text: `Excel says “${odd.join(', ')}”. Tick it if ${item.required > 1 ? 'one' : 'it'} is done.` });
+    if (odd.length && have + add < item.required) lines.push({ key: `${item.id}?`, item, add: 1, sure: false, text: `Excel says “${odd.join(', ')}”. Check it if ${item.required > 1 ? 'one' : 'it'} is done.` });
   }
   const inFile = new Set(row.cells.flatMap((c) => c.ids));
   return { lines, here, missing: items.filter((i) => !inFile.has(i.id) && i.entries.length < i.required).map((i) => i.name) };
