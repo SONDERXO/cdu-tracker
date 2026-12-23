@@ -48,11 +48,6 @@ export async function signOut() {
   redirect('/login');
 }
 
-export async function chooseSection(section: string): Promise<string | null> {
-  const { error } = await (await connect()).rpc('choose_section', { section });
-  return finish(error);
-}
-
 export async function setLook(new_color: Color, new_dark: boolean): Promise<string | null> {
   return finish((await (await connect()).rpc('set_look', { new_color, new_dark })).error);
 }

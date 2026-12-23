@@ -4,7 +4,7 @@ A website where CDU nursing students log hospital cases and teachers verify them
 
 Only the student side is built. Teacher and admin screens are paused, so a logged case counts at once (`countDone` in `lib/progress.ts`). When teachers join, count only `verified` there. Email reminders are approved but not built.
 
-It is each student's own to-do list and case tracker, a nicer version of the College's spreadsheet. There are no groups: every student marks everything for themselves, also work done with a group or a class.
+It is each student's own to-do list and case tracker, a nicer version of the College's spreadsheet. There are no groups, and students have no year or section for now (the database still has sections, for teachers later): every student marks everything for themselves, also work done with a group or a class.
 
 - Read `DESIGN.md` before you change anything people see.
 - Start the site: `npx supabase start`, then `npm run dev`. The first time, put `SUPABASE_URL` and `SUPABASE_KEY` (the API URL and the publishable key from `npx supabase status`) in `.env.local`.

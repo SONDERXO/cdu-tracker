@@ -8,7 +8,7 @@ import { getStudent } from '@/lib/cases';
 export const metadata: Metadata = { title: 'Settings' };
 
 export default async function Settings() {
-  const { name, email, sectionName, color, dark } = await getStudent();
+  const { name, email, color, dark } = await getStudent();
   return (
     <>
       <h1>Make it&nbsp;yours.</h1>
@@ -20,7 +20,6 @@ export default async function Settings() {
           <dl className={css.facts}>
             <div><dt>Name</dt><dd>{name}</dd></div>
             <div><dt>School account</dt><dd>{email}</dd></div>
-            <div><dt>Section</dt><dd>{sectionName}</dd></div>
           </dl>
           <form action={signOut}><button className="btn outline">Sign out</button></form>
         </section>

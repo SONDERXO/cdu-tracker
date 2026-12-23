@@ -22,46 +22,41 @@ function need<T>({ data, error }: { data: unknown; error: { message: string } | 
 }
 
 export type Color = 'blue' | 'teal' | 'green' | 'berry' | 'rust' | 'slate';
-type Section = { id: string; name: string; year_level: number; batch_id: string };
-type Profile = { id: string; name: string; email: string; color: Color; dark: boolean; section: Section | null };
+type Profile = { id: string; name: string; email: string; color: Color; dark: boolean };
 
 /** The signed-in person: null when nobody is, and `profile` is null when the account is not a student. */
 export const getAccount = cache(async () => {
   const db = await connect();
   const { data } = await db.auth.getClaims();
   if (!data) return null;
-  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, color, dark, section:sections!section_id(id, name, year_level, batch_id)')
+  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, color, dark')
     .eq('id', data.claims.sub).eq('role', 'student').maybeSingle());
   return { profile };
 });
 
-/** The student, or a visit to the page they have to pass first. */
+/** The student, or a visit to the login page. */
 export const getStudent = cache(async () => {
   const profile = (await getAccount())?.profile;
   if (!profile) redirect('/login');
-  if (!profile.section) redirect('/start');
-  const { section } = profile;
-  return { ...profile, section, first: profile.name.split(' ')[0], sectionName: `${section.year_level}-${section.name}` };
+  return { ...profile, first: profile.name.split(' ')[0] };
 });
 
 export type Item = Requirement & { required: number; done: number; entries: Entry[] };
 
 /** Every requirement with the student's own and shared entries, oldest entry first. */
 export const getBoard = cache(async (): Promise<Item[]> => {
-  const { section } = await getStudent();
+  await getStudent(); // sends everyone else away
   const db = await connect();
-  const [requirements, counts, entries] = await Promise.all([
+  const [requirements, entries] = await Promise.all([
     db.from('requirements').select('*').order('position'),
-    db.from('batch_requirements').select('requirement_id, required_count').eq('batch_id', section.batch_id),
     db.from('entries').select('id, requirement_id, student_id, status, occurred_at, signed_at, fields, review_comment, created_at, carried').order('occurred_at').order('created_at'),
   ]);
-  const own = new Map(need<{ requirement_id: string; required_count: number }[]>(counts).map((c) => [c.requirement_id, c.required_count]));
   const all = need<Entry[]>(entries);
   return need<Requirement[]>(requirements).map((r) => {
     const mine = all.filter((e) => e.requirement_id === r.id);
     return {
       ...r, name: SHORT[r.id] ?? nice(r.name), description: nice(r.description), rules: r.rules.map(nice), suggested_examples: r.suggested_examples.map(nice),
-      entries: mine, required: own.get(r.id) ?? r.required_count, done: countDone(r, mine),
+      entries: mine, required: r.required_count, done: countDone(r, mine),
     };
   });
 });
@@ -86,9 +81,6 @@ export const getTodos = cache(async (): Promise<Todo[]> =>
   need<{ id: string; text: string; day: string | null; done_at: string | null }[]>(await (await connect()).from('todos').select('id, text, day, done_at')
     .or(`done_at.is.null,done_at.gte."${instant(dayOf(Date.now()))}"`).order('day', { nullsFirst: false }).order('created_at'))
     .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })));
-
-export const getSections = async () =>
-  need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));
 
 /** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait, `free` is true when there is nothing at all. A case signed minutes ago stays, so it can be undone. */
 export const getToday = cache(async () => {

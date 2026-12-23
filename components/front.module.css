@@ -14,21 +14,6 @@
 .practice p { margin-bottom: var(--space-2); font-size: var(--text-m); }
 .problem { margin-top: var(--space-4); font-weight: 600; }
 
-.pick { margin-top: var(--space-6); padding: var(--space-5); border: 0; border-radius: var(--round-xl); background: var(--white); color: var(--ink); }
-.pick fieldset { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
-.pick legend { padding: 0; font-weight: 600; }
-.pick :global(.btn) { width: 100%; min-height: 58px; font-size: var(--text-l); }
-.pick :global(.btn):focus-visible { outline-color: var(--ink); }
-.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.years { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.keys label { position: relative; display: grid; place-items: center; height: 92px; border-radius: var(--round-l); background: var(--pale); color: var(--navy); font-size: 42px; font-weight: 600; letter-spacing: -0.04em; cursor: pointer; }
-.keys label:hover { background: var(--select); }
-.keys label:has(:checked) { background: var(--blue); color: var(--white); }
-.keys label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
-.keys input { position: absolute; opacity: 0; }
-.keys svg { position: absolute; top: 10px; right: 10px; visibility: hidden; }
-.keys :checked + svg { visibility: visible; }
-
 @media (max-width: 1100px) { .giant { left: -160px; width: 700px; height: 700px; bottom: -66px; } .words { padding-right: var(--space-7); } }
 @media (max-width: 900px) {
   .front { display: block; min-height: calc(var(--screen) - 16px); margin: var(--space-2); }
@@ -41,12 +26,6 @@
   .google { width: 100%; max-width: 420px; min-height: 60px; font-size: var(--text-l); }
   .note { margin-top: var(--space-4); font-size: 1rem; }
   .giant { left: -14px; bottom: -32px; width: 344px; height: 344px; }
-  .front:has(.pick) .giant { display: none; }
   .front:has(.practice) .giant, .front:has(.problem) .giant { opacity: 0; }
-  .words:has(.pick) { padding: var(--space-6) 10px var(--space-5); }
-  .words:has(.pick) > :not(.pick) { padding-inline: 14px; }
-  .pick { max-width: 560px; padding: var(--space-4); border-radius: 28px; }
-  .keys { gap: var(--space-2); }
-  .keys label { height: 74px; border-radius: 20px; font-size: 36px; }
 }
 @media (max-width: 900px) and (max-height: 760px) { .front .giant { display: none; } }

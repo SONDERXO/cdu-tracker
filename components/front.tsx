@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import { chooseSection, practice, signIn, signOut } from '@/app/actions';
+import type { ReactNode } from 'react';
+import { practice, signIn, signOut } from '@/app/actions';
 import { useSave } from './hooks';
-import { Icon, Stallion } from './icon';
+import { Stallion } from './icon';
 import css from './front.module.css';
 
 export function Front({ children }: { children: ReactNode }) {
@@ -59,37 +59,5 @@ export function NotStudent() {
         <button type="button" className="btn white" disabled={saving} onClick={() => save(async () => { await signOut(); return null; })}>Use another account</button>
       </div>
     </>
-  );
-}
-
-export function PickSection({ sections }: { sections: { id: string; name: string; year_level: number }[] }) {
-  const { saving, error, save } = useSave();
-  const [year, setYear] = useState<number>();
-  const [id, setId] = useState<string>();
-  const picked = sections.find((s) => s.id === id);
-  const check = <Icon name="check" size={20} weight={3} />;
-  return (
-    <form className={css.pick} onSubmit={(e) => { e.preventDefault(); if (id) save(() => chooseSection(id)); }}>
-      <fieldset>
-        <legend>Year</legend>
-        <div className={`${css.keys} ${css.years}`}>
-          {[...new Set(sections.map((s) => s.year_level))].map((y) => (
-            <label key={y}><input type="radio" name="year" required checked={y === year} onChange={() => { setYear(y); setId(undefined); }} />{check}{y}</label>
-          ))}
-        </div>
-      </fieldset>
-      {year && (
-        <fieldset>
-          <legend>Section</legend>
-          <div className={css.keys}>
-            {sections.filter((s) => s.year_level === year).map((s) => (
-              <label key={s.id}><input type="radio" name="section" required checked={s.id === id} onChange={() => setId(s.id)} />{check}{s.name}</label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      <button className="btn solid" disabled={saving || !picked}>{saving ? 'Saving…' : picked ? `Start in ${year}-${picked.name}` : year ? 'Pick your section' : 'Pick your year'}</button>
-      {error && <p role="alert" className={css.problem}>{error}</p>}
-    </form>
   );
 }
