@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { markSigned } from '@/app/actions';
 import type * as Cases from '@/lib/cases';
 import { clock, timeLeft } from '@/lib/time';
+import { confetti } from './confetti';
 import { useFocusOnChange, useNow, useSave } from './hooks';
 import { Icon } from './icon';
 import css from './tasks.module.css';
@@ -40,7 +41,7 @@ export function SignTask({ task, now, quiet = false, link = false }: { task: Cas
         <span aria-hidden="true" className={css.track}><span style={{ '--part': left.part } as CSSProperties} /></span>
       </div>
       <div className={css.act}>
-        <button type="button" className={`btn ${quiet ? 'solid' : 'white'}`} disabled={saving} onClick={() => save(() => markSigned(task.id, true))}>{saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />It’s signed</>}</button>
+        <button type="button" className={`btn ${quiet ? 'solid' : 'white'}`} disabled={saving} onClick={() => save(() => markSigned(task.id, true), confetti)}>{saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />It’s signed</>}</button>
         {link && <Link href={`/case/${task.id}`} className={`btn ${quiet ? 'outline' : 'ghost'}`}>See the case</Link>}
         <Problem text={error} />
       </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useOptimistic, useState, useTransition } from 'react';
 import { deleteCase, saveCase, tickTopic } from '@/app/actions';
 import type { Item } from '@/lib/cases';
+import { confetti } from './confetti';
 import { useSave } from './hooks';
 import { Icon } from './icon';
 import { Problem } from './tasks';
@@ -14,7 +15,7 @@ export function SaveDone({ id, group = false, white = false }: { id: string; gro
   const { saving, error, save } = useSave();
   return (
     <div className={css.under}>
-      <button type="button" className={`btn ${white ? 'white' : 'solid'}`} disabled={saving} onClick={() => save(() => saveCase(null, id, new FormData()))}>
+      <button type="button" className={`btn ${white ? 'white' : 'solid'}`} disabled={saving} onClick={() => save(() => saveCase(null, id, new FormData()), confetti)}>
         {saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />{group ? 'Mark as done for our group' : 'Mark as done'}</>}
       </button>
       <Problem text={error} />
