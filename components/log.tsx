@@ -44,7 +44,7 @@ export function CaseForm({ items, fields, now, last, start, entry }: Props) {
     <form className={entry ? css.edit : css.log} onSubmit={(e) => {
       e.preventDefault();
       const form = new FormData(e.currentTarget);
-      save(() => saveCase(entry?.id ?? null, id, form), () => router.push(entry ? `/case/${entry.id}` : item.track === 'PRC' ? '/cases' : `/cases/${id}`));
+      save(() => saveCase(entry?.id ?? null, id, form), () => router.push(entry ? `/case/${entry.id}` : item.track === 'PRC' ? '/cases/prc' : `/cases/${id}`));
     }}>
       {!entry && (
         <fieldset className={css.opts}>

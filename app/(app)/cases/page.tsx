@@ -1,31 +1,51 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Blocks, Switch } from '@/components/cases';
+import { Switch } from '@/components/cases';
 import css from '@/components/cases.module.css';
 import { getBoard } from '@/lib/cases';
 import { left, percent } from '@/lib/progress';
 
-export const metadata: Metadata = { title: 'PRC cases' };
+export const metadata: Metadata = { title: 'College requirements' };
 
-export default async function Prc() {
-  const board = await getBoard();
-  const items = board.filter((r) => r.track === 'PRC');
-  const n = items.reduce((sum, r) => sum + left(r), 0);
+const COURSES = [['MCN', 'Maternal and Child'], ['CHN', 'Community Health'], ['MS', 'Medical-Surgical'], ['PSYCH', 'Psychiatric'], ['RESEARCH', 'Research']];
+
+export default async function College({ searchParams }: { searchParams: Promise<{ course?: string }> }) {
+  const [board, { course }] = await Promise.all([getBoard(), searchParams]);
+  const all = board.filter((r) => r.track === 'COLLEGE');
+  const n = all.filter(left).length;
+  const [code, name] = COURSES.find(([c]) => c === course) ?? COURSES[0];
+  const items = all.filter((r) => r.course_code === code);
   return (
     <>
       <div className={css.head}>
-        <h1>{n ? <>{n}&nbsp;case{n > 1 && 's'} to&nbsp;go.</> : <>All cases&nbsp;done.</>}</h1>
-        <Switch on="PRC" prc={percent(items)} college={percent(board.filter((r) => r.track === 'COLLEGE'))} />
+        <h1>{n ? <>{n}&nbsp;requirement{n > 1 && 's'} to&nbsp;go.</> : <>College is&nbsp;done.</>}</h1>
+        <Switch on="College" prc={percent(board.filter((r) => r.track === 'PRC'))} college={percent(all)} />
       </div>
-      <p className="lead">{n ? <>Finished one? Pick an empty block to log&nbsp;it.</> : <>Every PRC case is&nbsp;logged.</>}</p>
-      <div className={css.board}>
-        {items.map((r) => (
-          <section key={r.id}>
-            <Link href={`/cases/${r.id}`} className={css.type}><h2>{r.name}</h2><p>{left(r) ? `${r.done} of ${r.required}` : 'Complete'}</p></Link>
-            <Blocks item={r} className={css.slots} />
-          </section>
-        ))}
-      </div>
+      <p className="lead">Pick a course to see what is&nbsp;left.</p>
+      <nav aria-label="Course" className={css.courses}>
+        {COURSES.map(([c, label]) => {
+          const p = percent(all.filter((r) => r.course_code === c));
+          return (
+            <Link key={c} href={`/cases?course=${c}`} scroll={false} aria-current={c === code ? 'true' : undefined} className={css.course}>
+              {label}<span><strong>{p}%</strong><span aria-hidden="true" className={css.bar}><i style={{ width: `${p}%` }} /></span></span>
+            </Link>
+          );
+        })}
+      </nav>
+      <section>
+        <div className={css.sum}><h2>{name}</h2><p>{items.filter((r) => !left(r)).length} of {items.length} done</p></div>
+        <ul className={css.rows}>
+          {items.map((r) => (
+            <li key={r.id}>
+              <Link href={`/cases/${r.id}`} className={css.row}>
+                <b>{r.name}</b>
+                <span aria-hidden="true" className={css.dots}>{Array.from({ length: r.required }, (_, i) => <i key={i} className={i < r.done ? css.on : undefined} />)}</span>
+                <span>{r.done} of {r.required}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

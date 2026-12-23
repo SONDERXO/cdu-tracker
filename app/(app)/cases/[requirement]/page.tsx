@@ -20,7 +20,7 @@ export default async function Requirement({ params }: Props) {
   const item = await find(params);
   if (!item) notFound();
   const n = left(item);
-  const back = item.track === 'PRC' ? <Back href="/cases">All cases</Back> : <Back href={`/cases/college?course=${item.course_code}`}>All requirements</Back>;
+  const back = item.track === 'PRC' ? <Back href="/cases/prc">All cases</Back> : <Back href={`/cases?course=${item.course_code}`}>All requirements</Back>;
 
   if (item.unit === 'checklist') return <>{back}<Reading item={item} ticks={await getTicks(item.id)} /></>;
   const plain = !item.date_field && !item.guidebook_fields.length; // nothing to fill in, so it is only done or not

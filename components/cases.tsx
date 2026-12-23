@@ -17,12 +17,12 @@ export const Back = ({ href, children }: { href: string; children: string }) => 
   <Link href={href} className={css.back}><Icon name="back" size={20} weight={2.6} />{children}</Link>
 );
 
-/** The PRC and College switch. */
+/** The College and PRC switch. */
 export function Switch({ on, prc, college }: { on: 'PRC' | 'College'; prc: number; college: number }) {
   return (
     <nav aria-label="Requirement type" className={css.seg}>
-      <Link href="/cases" aria-current={on === 'PRC' ? 'page' : undefined}>PRC <span>{prc}%</span></Link>
-      <Link href="/cases/college" aria-current={on === 'College' ? 'page' : undefined}>College <span>{college}%</span></Link>
+      <Link href="/cases" aria-current={on === 'College' ? 'page' : undefined}>College <span>{college}%</span></Link>
+      <Link href="/cases/prc" aria-current={on === 'PRC' ? 'page' : undefined}>PRC <span>{prc}%</span></Link>
     </nav>
   );
 }
