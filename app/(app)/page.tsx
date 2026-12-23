@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
+import { Todos } from '@/components/todos';
 import tasksCss from '@/components/tasks.module.css';
 import { getBoard, getDuties, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
@@ -13,14 +14,15 @@ import css from './today.module.css';
 export const metadata: Metadata = { title: 'Today' };
 
 export default async function Today() {
-  const [{ first, toSign, toFinish, toHandIn, count: n }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
+  const [{ first, toSign, toFinish, toHandIn, todos, count: n }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
   const now = Date.now(), today = dayOf(now);
   const open = toSign.filter((t) => !t.done);
-  const which = n === 1 ? 'It' : 'The first one';
+  const which = n === 1 ? 'It' : 'The first one', one = n === 1 ? 'It' : 'One';
+  const due = [...toHandIn, ...todos.filter((t) => !t.done)].flatMap((t) => t.day ?? []).sort()[0];
   const hint = open.length
     ? timeLeft(open[0].due, now).late ? `${which} is past 24\u00a0hours.` : `${which} runs out\u00a0${dayWord(open[0].due, now)}.`
-    : toHandIn[0]?.day < today ? `${which} is past its due\u00a0date.`
-    : toHandIn[0]?.day <= plus(today, 1) ? `${which} is due\u00a0${toHandIn[0].day === today ? 'today' : 'tomorrow'}.`
+    : due < today ? `${one} is past its due\u00a0date.`
+    : due <= plus(today, 1) ? `${one} is due\u00a0${due === today ? 'today' : 'tomorrow'}.`
     : n ? 'Nothing is urgent\u00a0now.' : caughtUp(now);
 
   return (
@@ -63,6 +65,7 @@ export default async function Today() {
             ))}
           </div>
         )}
+        <Todos todos={todos} today={today} />
       </div>
     </>
   );

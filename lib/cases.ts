@@ -4,7 +4,7 @@ import { upcoming } from './due.ts';
 import type { Duty, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
-import { dayOf } from './time.ts';
+import { dayOf, instant } from './time.ts';
 
 const SHORT: Record<string, string> = {
   'prc-or-major': 'Major operation', 'prc-or-circulating': 'Circulating', 'prc-dr-cord-care': 'Cord care',
@@ -80,12 +80,19 @@ export const getDuties = async (): Promise<Plan> =>
 export const getDue = cache(async (): Promise<Record<string, string>> =>
   Object.fromEntries(need<{ requirement_id: string; day: string }[]>(await (await connect()).from('due_dates').select('requirement_id, day')).map((d) => [d.requirement_id, d.day])));
 
+export type Todo = { id: string; text: string; day: string | null; done: boolean };
+/** The student's own to-dos: the open ones and what was ticked today, with the nearest date first. */
+export const getTodos = cache(async (): Promise<Todo[]> =>
+  need<{ id: string; text: string; day: string | null; done_at: string | null }[]>(await (await connect()).from('todos').select('id, text, day, done_at')
+    .or(`done_at.is.null,done_at.gte."${instant(dayOf(Date.now()))}"`).order('day', { nullsFirst: false }).order('created_at'))
+    .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })));
+
 export const getSections = async () =>
   need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));
 
-/** What the student has to do today: signatures first, the most urgent on top, then what is due soon. A case signed minutes ago stays, so it can be undone. */
+/** What the student has to do today: signatures first, the most urgent on top, then what is due soon and the student's own to-dos. A case signed minutes ago stays, so it can be undone. */
 export const getToday = cache(async () => {
-  const [{ first, id }, board, due] = await Promise.all([getStudent(), getBoard(), getDue()]);
+  const [{ first, id }, board, due, todos] = await Promise.all([getStudent(), getBoard(), getDue(), getTodos()]);
   const mine = board.flatMap((item) => item.entries.filter((e) => e.student_id === id).map((e) => ({ item, e, state: stateOf(e, item) })));
   const justSigned = Date.now() - 10 * 60_000;
   const toSign = mine.filter(({ item, e, state }) => state === 'unsigned' || (state === 'logged' && item.date_field === 'deliveryDateTime' && Date.parse(e.signed_at!) > justSigned))
@@ -94,6 +101,6 @@ export const getToday = cache(async () => {
   const toFinish = mine.filter(({ state }) => state === 'draft' || state === 'returned')
       .map(({ item, e }) => ({ id: e.id, name: item.name, kind: e.fields.caseLoadType, comment: e.review_comment }));
   const toHandIn = upcoming(board, due, dayOf(Date.now()));
-  return { first, toSign, toFinish, toHandIn, count: toSign.filter((t) => !t.done).length + toFinish.length + toHandIn.length };
+  return { first, toSign, toFinish, toHandIn, todos, count: [...toSign, ...todos].filter((t) => !t.done).length + toFinish.length + toHandIn.length };
 });
 export type SignTask = { id: string; name: string; due: number; done: boolean };

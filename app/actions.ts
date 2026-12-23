@@ -12,7 +12,7 @@ import { instant } from '@/lib/time';
 // Each action returns what went wrong in plain words, or null when it worked.
 // The database knows who is asking and checks every change, so a student can only touch their own cases.
 const LOST = 'Not saved. Check your connection, then try again.';
-const GONE = 'This case is gone. Reload the page.';
+const GONE = 'This is gone. Reload the page.';
 
 /** P0001 is a message the database wrote for students. Anything else is not for them. */
 const words = (error: { code?: string; message: string }) => (error.code === 'P0001' ? error.message : LOST);
@@ -106,6 +106,20 @@ export async function tickTopic(requirement_id: string, item: string, on: boolea
   const ticks = (await connect()).from('checklist_ticks');
   const { error } = on ? await ticks.insert({ requirement_id, item }) : await ticks.delete().eq('requirement_id', requirement_id).eq('item', item);
   return finish(error?.code === '23505' ? null : error); // already ticked on another device
+}
+
+export async function addTodo(text: string, day: string): Promise<string | null> {
+  if (!text.trim()) return 'Write what you want to do.';
+  return finish((await (await connect()).from('todos').insert({ text: text.trim(), day: day || null })).error);
+}
+
+export async function tickTodo(id: string, done: boolean): Promise<string | null> {
+  const { data, error } = await (await connect()).from('todos').update({ done_at: done ? new Date().toISOString() : null }).eq('id', id).select('id');
+  return finish(error, data);
+}
+
+export async function deleteTodo(id: string): Promise<string | null> {
+  return finish((await (await connect()).from('todos').delete().eq('id', id)).error);
 }
 
 /** An empty `day` takes the due date away. */

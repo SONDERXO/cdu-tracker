@@ -40,3 +40,7 @@ insert into public.duties (student_id, day, area, shift) select '00000000-0000-4
 
 insert into public.due_dates (student_id, requirement_id, day) values
   ('00000000-0000-4000-8000-0000000000a1', 'mcn-ob-gyne-case-study', (now() at time zone 'Asia/Manila')::date + 9);
+
+insert into public.todos (student_id, text, day) values
+  ('00000000-0000-4000-8000-0000000000a1', 'Buy a new pink notebook', (now() at time zone 'Asia/Manila')::date + 4),
+  ('00000000-0000-4000-8000-0000000000a1', 'Ask for the duty schedule', null);

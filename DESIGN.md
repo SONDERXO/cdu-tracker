@@ -19,7 +19,7 @@ A blue and white tool that tells a nursing student what to do next. It is a webs
 
 `--zoom` in `app/globals.css` sets the size of everything: 0.8 on laptops, 0.9 at 900 px and below. Every size in this file is before zoom, so 18 px text shows as 14.4 px on a laptop. Use `--screen` for the height of the window, never `100dvh`.
 
-A screen that nearly fits must fit. In laptop windows of 840 px high and less, `--space-7`, `--row` and `--title-l` shrink in steps, and only at 640 px and less does `--zoom`. Use those tokens for the space between parts and for lines of a list, not fixed sizes. Long lists on a phone may scroll.
+A screen that nearly fits must fit. In laptop windows of 840 px high and less, `--space-6`, `--space-7`, `--row` and `--title-l` shrink in steps, and only at 640 px and less does `--zoom`. Use those tokens for the space between parts and for lines of a list, not fixed sizes. Long lists on a phone may scroll.
 
 ## Color
 
@@ -68,7 +68,7 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 ## Motion
 
-`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed. It uses the blues, never blocks a click, and is for those two moments only. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
+`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed, also their own to-do. It uses the blues, never blocks a click, and is for those moments only. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
 
 ## Controls and states
 
