@@ -1,0 +1,180 @@
+'use client';
+
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { endTour } from '@/app/actions';
+import list from '@/app/(app)/today.module.css';
+import type { Field, Item, Todo } from '@/lib/cases';
+import { closeBy } from '@/lib/due';
+import { AREAS, needs, quick, type Area, type Need, type Plan } from '@/lib/duty';
+import { countDone, type Entry } from '@/lib/progress';
+import { dayOf, instant } from '@/lib/time';
+import { guide, TASKS, type Press } from '@/lib/tour';
+import { Actions, type Saves } from './actions';
+import { DutyPlan } from './duty';
+import { Front } from './front';
+import { useNow, useSave } from './hooks';
+import { CaseForm } from './log';
+import { Nav } from './nav';
+import { PrcBoard } from './prc';
+import { Problem, SignTask } from './tasks';
+import { Todos, TodoTile } from './todos';
+import front from './front.module.css';
+import nav from './nav.module.css';
+import css from './tour.module.css';
+
+const HOUR = 3_600_000;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** `again` is true for a student who has seen the tour, `fresh` when their own tracker is still empty. `items` are the cases to practice with, `others` the rest of what is needed, all without progress. */
+type Props = { first: string; again: boolean; fresh: boolean; items: Item[]; others: { id: string; name: string; required: number; done: number }[]; fields: Field[]; now: number };
+
+/** The first visit: a welcome, the site itself with practice cases, and a choice of how to start. */
+export function Tour({ first, again, fresh, ...practice }: Props) {
+  const [part, setPart] = useState<'hello' | 'try' | 'end'>('hello');
+  /** The blue page closes into the menu, and opens again at the end. */
+  const show = (next: typeof part) => {
+    const change = () => { flushSync(() => setPart(next)); document.getElementById('main')!.focus({ preventScroll: true }); };
+    if (calm() || !document.startViewTransition) change(); else document.startViewTransition(change);
+  };
+
+  if (part === 'try') return <Practice {...practice} onEnd={() => show('end')} />;
+  if (part === 'hello') return (
+    <Front>
+      <h1 className={front.huge}>{again ? 'How it works.' : `You’re in, ${first}.`}</h1>
+      <p className="lead">{again ? 'Try the site with practice cases.' : 'See how it works before you start.'} It takes 2&nbsp;minutes, and nothing you do here is&nbsp;saved.</p>
+      <div className={front.act}>
+        <button type="button" className={`btn white ${front.go}`} onClick={() => show('try')}>Show me how</button>
+        <Leave className="btn ghost">Skip</Leave>
+      </div>
+    </Front>
+  );
+  return (
+    <Front>
+      <h1 className={front.huge}>You’re ready, {first}.</h1>
+      <p className="lead">{fresh ? <>Your own tracker is still empty. Bring in your cases from the Excel tracker, or start&nbsp;fresh.</> : <>Your own cases are just as you left&nbsp;them.</>}</p>
+      <div className={front.act}>
+        {fresh && <Leave excel className={`btn white ${front.go}`}>Bring in my Excel file</Leave>}
+        <Leave className={fresh ? 'btn ghost' : `btn white ${front.go}`}>{fresh ? 'Start fresh' : 'Go to Today'}</Leave>
+      </div>
+    </Front>
+  );
+}
+
+/** Leaves the tour for the real site. */
+function Leave({ excel = false, className, children }: { excel?: boolean; className: string; children: ReactNode }) {
+  const { saving, error, save } = useSave();
+  return (
+    <>
+      <button type="button" className={className} disabled={saving} onClick={() => save(() => endTour(excel))}>{saving ? 'Opening…' : children}</button>
+      <Problem text={error} />
+    </>
+  );
+}
+
+const SCREENS = ['/cases', '/log', '/todo', '/duty'];
+/** Where the thing to press is. */
+const PLACES: Record<Press, string> = {
+  log: 'header [href="/log"]', today: 'nav [href="/"]', todo: 'nav [href="/todo"]', duty: 'nav [href="/duty"]',
+  save: 'main .solid', finish: 'main .solid', sign: 'main .btn.white', plan: 'main .btn.white', idea: 'main li button', tick: 'main li input + span',
+};
+
+/** The real screens. What the student does stays in this component, and is gone when the tour ends. */
+function Practice({ items, others, fields, now, onEnd }: Omit<Props, 'first' | 'again' | 'fresh'> & { onEnd: () => void }) {
+  const time = useNow(now), today = dayOf(time);
+  const [at, setAt] = useState('/cases');
+  const [kind, setKind] = useState<string>(); // the case that a "Log it" block asked for
+  const [cases, setCases] = useState<Entry[]>([]);
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [plan, setPlan] = useState<Plan>({});
+  const [planning, setPlanning] = useState(false);
+
+  // The same as in app/actions.ts, without the database.
+  const saves: Saves = {
+    async saveCase(_, requirement_id, form) {
+      const occurred_at = instant(form.get('day'), form.get('time')), id = new Date().toISOString();
+      if (!occurred_at) return 'Pick the date and the time.';
+      setCases((all) => [...all, { id, requirement_id, student_id: '', status: 'submitted', occurred_at, signed_at: instant(form.get('signedDay'), form.get('signedTime')), fields: {}, review_comment: null, created_at: id, carried: false }]);
+      return null;
+    },
+    async markSigned(id, signed) {
+      setCases((all) => all.map((e) => (e.id === id ? { ...e, signed_at: signed ? new Date().toISOString() : null } : e)));
+      return null;
+    },
+    async saveTodo(id, words, day) {
+      const text = words.trim();
+      if (!text) return 'Write what you want to do.';
+      setTodos((all) => (id ? all.map((t) => (t.id === id ? { ...t, text, day: day || null } : t)) : [...all, { id: new Date().toISOString(), text, day: day || null, done: false }]));
+      return null;
+    },
+    async tickTodo(id, done) {
+      setTodos((all) => all.map((t) => (t.id === id ? { ...t, done } : t)));
+      return null;
+    },
+    async deleteTodo(id) {
+      setTodos((all) => all.filter((t) => t.id !== id));
+      return null;
+    },
+    async saveDuties(set, drop) {
+      setPlan((old) => Object.fromEntries([...Object.entries(old).filter(([day]) => !drop.includes(day)), ...set.map(({ day, ...duty }) => [day, duty] as const)]));
+      return null;
+    },
+  };
+
+  const board = items.map((r) => { const entries = cases.filter((e) => e.requirement_id === r.id); return { ...r, entries, done: countDone(r, entries) }; });
+  const tasks = board.flatMap((r) => r.entries.map((e) => ({ id: e.id, name: r.name.toLowerCase(), due: Date.parse(e.occurred_at!) + 24 * HOUR, done: !!e.signed_at })));
+  const open = tasks.filter((t) => !t.done), soon = closeBy(todos, today), count = open.length + soon.length;
+  const need = Object.fromEntries((Object.keys(AREAS) as Area[]).map((a) => [a, needs(a, [...board, ...others])])) as Record<Area, Need[]>;
+  const done = { log: cases.length > 0, sign: tasks.some((t) => t.done), todo: todos.some((t) => t.done), duty: Object.keys(plan).length > 0 };
+  const { line, how, name, press } = guide(done, at, { listed: todos.length > 0, planning }), tried = TASKS.filter((t) => done[t]).length;
+
+  const go = (path: string) => { setAt(SCREENS.find((s) => path.startsWith(s)) ?? '/'); window.scrollTo(0, 0); };
+  /** The links of the site open the practice screens instead. */
+  const stay = (e: MouseEvent) => {
+    const link = (e.target as Element).closest('a');
+    if (!link) return;
+    e.preventDefault();
+    setKind(new URLSearchParams(link.search).get('for') ?? undefined);
+    go(link.pathname);
+  };
+
+  useEffect(() => {
+    const next = document.querySelector<HTMLElement>(PLACES[press]), low = next ? next.getBoundingClientRect().bottom + 24 : Infinity;
+    // Back up to the big line, but what to press stays in view when it is.
+    window.scrollTo({ top: low <= innerHeight + 24 ? Math.max(0, scrollY + low - innerHeight) : 0, behavior: calm() ? 'instant' : 'smooth' });
+    if (document.activeElement === document.body) next?.focus({ preventScroll: true }); // the button that was pressed is gone
+    next?.setAttribute('data-press', '');
+    return () => next?.removeAttribute('data-press');
+  }, [line, press]);
+
+  return (
+    <Actions value={saves}>
+      <div className={`shell ${css.tour}`} onClickCapture={stay}>
+        <Nav at={at} badge={count > 0 && <span className={nav.count}>{count}<span className="hidden"> to do</span></span>} />
+        <main id="main" tabIndex={-1}>
+          <div className={css.head}>
+            <div aria-live="polite">
+              <h1>{line}</h1>
+              <p className="lead">{how}{name && <> Press&nbsp;<b>{name}</b>.</>}</p>
+            </div>
+            <div className={css.steps}>
+              <p>{tried} of {TASKS.length}<span className="hidden"> done</span></p>
+              <span aria-hidden="true">{TASKS.map((t, i) => <i key={t} className={i < tried ? css.on : undefined} />)}</span>
+              {press === 'finish' ? <button type="button" className="btn solid" onClick={onEnd}>Finish</button> : <Leave className="btn outline">Skip</Leave>}
+            </div>
+          </div>
+          {at === '/cases' && <PrcBoard items={board} />}
+          {at === '/log' && <CaseForm items={items} fields={fields} now={now} last={{}} top={quick(items, {}, today).ids} start={kind} when={Math.floor((time - 2 * HOUR) / 300_000) * 300_000} onSaved={() => go('/cases')} />}
+          {at === '/' && (
+            <div className={list.list}>
+              {tasks.map((t) => <SignTask key={t.id} task={t} now={now} quiet={t.id !== open[0]?.id} />)}
+              {soon.map((t) => <TodoTile key={t.id} todo={t} today={today} />)}
+            </div>
+          )}
+          {at === '/todo' && <Todos lines={todos} now={now} />}
+          {at === '/duty' && <DutyPlan plan={plan} need={need} today={today} onPlan={setPlanning} />}
+        </main>
+      </div>
+    </Actions>
+  );
+}

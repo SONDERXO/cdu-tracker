@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { saveDuties } from '@/app/actions';
+import { useEffect, useState } from 'react';
 import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
+import { useActions } from './actions';
 import { useSave } from './hooks';
 import { Icon, type IconName } from './icon';
 import { Problem } from './tasks';
@@ -14,9 +14,10 @@ const CODES = Object.keys(AREAS) as Area[];
 const SHOWN = 3;
 const ICONS: Record<Shift, IconName> = { Morning: 'morning', Afternoon: 'today', Night: 'night' };
 
-/** The calendar and the chosen duty. While planning, a tap on a day puts the chosen area and shift there, and a second tap takes it away. */
-export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area, Need[]>; today: string }) {
+/** The calendar and the chosen duty. While planning, a tap on a day puts the chosen area and shift there, and a second tap takes it away. With `onPlan` the words on top are left to the tour, which hears when planning starts and ends. */
+export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Record<Area, Need[]>; today: string; onPlan?: (planning: boolean) => void }) {
   const { saving, error, save } = useSave();
+  const { saveDuties } = useActions();
   const [draft, setDraft] = useState<Plan | null>(null);
   const [duty, setDuty] = useState<Duty>({ area: 'OR', shift: null });
   const [picked, setPicked] = useState<string>();
@@ -34,6 +35,8 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
   };
   const start = <button type="button" autoFocus={planned} className={`btn ${next ? 'outline' : 'white'}`} onClick={() => { setDraft(plan); setPlanned(true); }}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
   const used = days.flatMap((day) => plan[day] ?? []);
+  const planning = !!draft;
+  useEffect(() => { onPlan?.(planning); }, [planning]);
 
   const calendar = (
     <section className={`tile ${css.cal}`}>
@@ -73,11 +76,13 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
 
   return (
     <>
-      <div className={cases.head}>
-        <h1>{draft ? 'Which days?' : next ? `${headline(plan[next].area, next, today)}.` : 'No duty planned.'}</h1>
-        {!draft && next && start}
-      </div>
-      {draft && <p className="lead">Pick where and when, then tap your days. Tap again to remove&nbsp;one.</p>}
+      {!onPlan && (
+        <div className={cases.head}>
+          <h1>{draft ? 'Which days?' : next ? `${headline(plan[next].area, next, today)}.` : 'No duty planned.'}</h1>
+          {!draft && next && start}
+        </div>
+      )}
+      {!onPlan && draft && <p className="lead">Pick where and when, then tap your days. Tap again to remove&nbsp;one.</p>}
       {draft ? (
         <div className={`${css.plan} ${css.adding}`}>
           <section className={css.info}>
@@ -98,18 +103,20 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
           </section>
           {calendar}
         </div>
-      ) : (
+      ) : chosen ? (
         <div className={css.plan}>
           {calendar}
+          <section className={css.info}><Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} /></section>
+        </div>
+      ) : (
+        // The panel stands where it is while planning, so nothing jumps. On a phone its button shows without scrolling.
+        <div className={`${css.plan} ${css.adding}`}>
           <section className={css.info}>
-            {chosen ? <Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} /> : (
-              <>
-                <h2>Add your duty&nbsp;dates</h2>
-                <p>Then you see what you still need from each place, and which notebook to&nbsp;bring.</p>
-                <div className={css.act}>{start}</div>
-              </>
-            )}
+            <h2>Add your duty&nbsp;dates</h2>
+            <p>Then you see what you still need from each place, and which notebook to&nbsp;bring.</p>
+            <div className={css.act}>{start}</div>
           </section>
+          {calendar}
         </div>
       )}
     </>

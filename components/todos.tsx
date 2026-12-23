@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useOptimistic, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { deleteTodo, saveTodo, tickTodo } from '@/app/actions';
 import type { Todo } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { dayOf } from '@/lib/time';
 import { quickDays, sections, shortDay } from '@/lib/todo';
+import { useActions } from './actions';
 import { confetti } from './confetti';
 import { useGlide, useNow, useSave } from './hooks';
 import { Icon } from './icon';
@@ -75,6 +75,7 @@ export function Todos({ lines, now }: { lines: Line[]; now: number }) {
 /** Adds a to-do, or changes `todo` in its place in the list. */
 function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClose?: () => void }) {
   const { saving, error, save } = useSave();
+  const { deleteTodo, saveTodo } = useActions();
   const form = useRef<HTMLFormElement>(null), date = useRef<HTMLInputElement>(null);
   const quick = quickDays(today), chosen = quick.find(([, day]) => day === (todo?.day ?? ''))?.[0];
   const [pick, setPick] = useState(!chosen);
@@ -132,6 +133,7 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
 /** One to-do. A ticked one stays until midnight, so it can be undone. */
 function Row({ todo: { id, text, done }, onOpen, children }: { todo: Todo; onOpen: () => void; children: ReactNode }) {
   const { error, save } = useSave();
+  const { tickTodo } = useActions();
   const [on, show] = useOptimistic(done);
   const tick = (value: boolean) => save(async () => {
     show(value);
@@ -158,6 +160,7 @@ function Row({ todo: { id, text, done }, onOpen, children }: { todo: Todo; onOpe
 const IDEAS = ['Buy a new notebook', 'Iron my uniform', 'Print my case forms'];
 function Ideas() {
   const { saving, error, save } = useSave();
+  const { saveTodo } = useActions();
   return (
     <section>
       <h2>Not sure where to&nbsp;start?</h2>
@@ -174,6 +177,7 @@ function Ideas() {
 /** A to-do that is due soon, on Today. */
 export function TodoTile({ todo: { id, text, day }, today }: { todo: Todo; today: string }) {
   const { saving, error, save } = useSave();
+  const { tickTodo } = useActions();
   return (
     <section className={`tile ${tasks.small}`}>
       <div><h2>{text}</h2><p>{dueLine(day!, today)}</p></div>

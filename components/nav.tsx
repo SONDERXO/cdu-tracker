@@ -13,8 +13,9 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: '/duty', label: 'Duty', icon: 'duty' },
 ];
 
-export function Nav({ badge }: { badge: ReactNode }) {
-  const path = usePathname();
+/** The tour stays on one page, so it says which screen it shows (`at`). */
+export function Nav({ badge, at }: { badge: ReactNode; at?: string }) {
+  const here = usePathname(), path = at ?? here;
   // One case lives at /case/…, and belongs to Cases.
   const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href.replace('/cases', '/case'))) ? 'page' : undefined);
   return (

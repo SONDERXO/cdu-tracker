@@ -8,7 +8,8 @@
 .words h1 { font-size: 64px; }
 .words .huge { font-size: clamp(76px, 7.2vw, 104px); line-height: 0.96; }
 .huge + :global(.lead) { margin-top: 28px; font-size: 24px; line-height: 1.4; }
-.google { min-height: 68px; gap: var(--space-3); padding: 0 34px 0 28px; font-size: var(--text-lead); color: var(--ink); }
+.google, .go { min-height: 68px; padding: 0 34px; font-size: var(--text-lead); }
+.google { gap: var(--space-3); padding-left: 28px; color: var(--ink); }
 .act { display: grid; justify-items: start; gap: var(--space-3); margin-top: 44px; }
 .note { margin-top: 22px; font-size: var(--text-m); }
 .practice p { margin-bottom: var(--space-2); font-size: var(--text-m); }
@@ -23,7 +24,7 @@
   .words .huge { font-size: 68px; }
   .huge + :global(.lead) { margin-top: 20px; font-size: var(--text-lead); }
   .act { margin-top: 28px; }
-  .google { width: 100%; max-width: 420px; min-height: 60px; font-size: var(--text-l); }
+  .google, .go { width: 100%; max-width: 420px; min-height: 60px; font-size: var(--text-l); }
   .note { margin-top: var(--space-4); font-size: 1rem; }
   .giant { left: -14px; bottom: -32px; width: 344px; height: 344px; }
   .front:has(.practice) .giant, .front:has(.problem) .giant { opacity: 0; }

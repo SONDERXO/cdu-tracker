@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { markSigned } from '@/app/actions';
 import type * as Cases from '@/lib/cases';
 import { clock, timeLeft } from '@/lib/time';
+import { useActions } from './actions';
 import { confetti } from './confetti';
 import { useFocusOnChange, useNow, useSave } from './hooks';
 import { Icon } from './icon';
@@ -16,6 +16,7 @@ export const Problem = ({ id, text }: { id?: string; text: string | null }) => (
 /** A delivery nobody has signed yet. `quiet` is for the second one and further, because only one tile per screen is large and dark. */
 export function SignTask({ task, now, quiet = false, link = false }: { task: Cases.SignTask; now: number; quiet?: boolean; link?: boolean }) {
   const { saving, error, save } = useSave();
+  const { markSigned } = useActions();
   const time = useNow(now);
   const left = timeLeft(task.due, time);
   const box = useFocusOnChange<HTMLElement>(task.done ? 'done' : 'open');

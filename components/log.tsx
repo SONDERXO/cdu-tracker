@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { saveCase } from '@/app/actions';
 import type { Field, Item } from '@/lib/cases';
 import { needsSignature, type Entry } from '@/lib/progress';
 import { clock, dayOf, instant, timeLeft, timeOf } from '@/lib/time';
+import { useActions } from './actions';
 import { useNow, useSave } from './hooks';
 import { Icon } from './icon';
 import { Problem } from './tasks';
@@ -19,16 +19,17 @@ const folded = (key: string) => /Initial|Number$|^postOp|^interruption|^who/.tes
 /** What was done, then where, then who. */
 const place = (f: Field) => (f.required ? 0 : f.key === 'agency' ? 2 : /urse|eacher|supervisor/.test(f.key) ? 3 : 1);
 
-type Props = { items: Item[]; fields: Field[]; now: number; last: Record<string, string[]>; top?: string[]; start?: string; entry?: Entry };
+type Props = { items: Item[]; fields: Field[]; now: number; last: Record<string, string[]>; top?: string[]; start?: string; entry?: Entry; when?: number; onSaved?: () => void };
 
-/** Logs a new case, or changes `entry`. `last` holds what the student typed before, newest first. `top` are the choices shown first, the rest is under "Something else". */
-export function CaseForm({ items, fields, now, last, top = [], start, entry }: Props) {
+/** Logs a new case, or changes `entry`. `last` holds what the student typed before, newest first. `top` are the choices shown first, the rest is under "Something else". The tour fills in `when` it happened, and has its own `onSaved`. */
+export function CaseForm({ items, fields, now, last, top = [], start, entry, when = entry?.occurred_at ? Date.parse(entry.occurred_at) : undefined, onSaved }: Props) {
   const { saving, error, save } = useSave();
+  const { saveCase } = useActions();
   const router = useRouter();
   const time = useNow(now);
   const [id, setId] = useState(start ?? top[0] ?? items[0].id);
-  const [day, setDay] = useState(entry?.occurred_at ? dayOf(Date.parse(entry.occurred_at)) : entry ? '' : dayOf(now));
-  const [hour, setHour] = useState(entry?.occurred_at ? timeOf(Date.parse(entry.occurred_at)) : '');
+  const [day, setDay] = useState(when ? dayOf(when) : entry ? '' : dayOf(now));
+  const [hour, setHour] = useState(when ? timeOf(when) : '');
   const [signed, setSigned] = useState(entry?.signed_at ? dayOf(Date.parse(entry.signed_at)) : '');
   const item = items.find((r) => r.id === id)!;
   const shown = top.flatMap((x) => items.filter((r) => r.id === x)), others = items.filter((r) => !top.includes(r.id)), other = !top.includes(id);
@@ -42,13 +43,13 @@ export function CaseForm({ items, fields, now, last, top = [], start, entry }: P
     <form className={entry ? css.edit : css.log} onSubmit={(e) => {
       e.preventDefault();
       const form = new FormData(e.currentTarget);
-      save(() => saveCase(entry?.id ?? null, id, form), () => router.push(entry ? `/case/${entry.id}` : item.track === 'PRC' ? '/cases/prc' : `/cases/${id}`));
+      save(() => saveCase(entry?.id ?? null, id, form), onSaved ?? (() => router.push(entry ? `/case/${entry.id}` : item.track === 'PRC' ? '/cases/prc' : `/cases/${id}`)));
     }}>
       {!entry && (
         <fieldset className={css.opts}>
           <legend className="hidden">What did you do?</legend>
           {shown.map((r) => <label key={r.id}><input type="radio" name="kind" checked={r.id === id} onChange={() => setId(r.id)} />{r.name}<Icon name="check" size={22} weight={3} /></label>)}
-          <label><input type="radio" name="kind" checked={other} onChange={() => setId(others[0].id)} />Something else<Icon name="check" size={22} weight={3} /></label>
+          {others.length > 0 && <label><input type="radio" name="kind" checked={other} onChange={() => setId(others[0].id)} />Something else<Icon name="check" size={22} weight={3} /></label>}
         </fieldset>
       )}
       <div>

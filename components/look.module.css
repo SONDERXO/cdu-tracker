@@ -1,4 +1,5 @@
 .set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; margin-top: var(--space-7); }
+.side { display: grid; gap: inherit; }
 .pad { padding: var(--space-6); }
 .colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
 .colors label { position: relative; display: grid; gap: var(--space-2); font-size: var(--text-m); font-weight: 600; cursor: pointer; }
@@ -16,7 +17,7 @@
 .facts div:first-child { border-top: 0; }
 .facts dt { font-size: 1rem; color: var(--grey); }
 .facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.excel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.excel p { margin-top: var(--space-2); color: var(--grey); }
+.wide { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.wide p { margin-top: var(--space-2); color: var(--grey); }
 .pad form { margin-top: var(--space-4); }
 @media (max-width: 760px) { .set { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: 28px; } .pad { padding: 26px var(--space-5); } .colors span { height: 72px; border-radius: 20px; } }

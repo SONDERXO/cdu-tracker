@@ -1,0 +1,32 @@
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+.head > :first-child { flex: 1 1 420px; }
+.head b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+/* How far the student is, and the way out. */
+.steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) var(--space-3); max-width: 340px; font-weight: 600; color: var(--grey); }
+.steps > span { display: flex; gap: var(--space-1); }
+.steps i { width: clamp(18px, 5vw, 32px); height: 8px; border-radius: 4px; background: var(--pale); transition: background-color var(--slow) var(--ease); }
+.steps .on { background: var(--link); }
+.steps button { margin-left: var(--space-2); }
+.tour header [href='/settings'] { display: none; } /* there is nothing to set while practicing */
+
+/* What to press next has a soft band around it, and the band beats three times. The keyboard focus is a thin ring with a gap, so the two never look the same. */
+.tour { --band: var(--link); }
+.tour header, .tour :global(.white) { --band: var(--white); }
+.tour [data-press]:not(:disabled, :focus-visible) { outline: 6px solid color-mix(in srgb, var(--band) 40%, transparent); animation: beat 1.4s var(--ease) 3; }
+.tour li button[data-press] { border-radius: var(--round-s); }
+@keyframes beat { from { box-shadow: 0 0 0 0 var(--band); } 80%, to { box-shadow: 0 0 0 22px transparent; } }
+
+/* The blue page closes into the menu, and opens again at the end. The stallion goes along. The panel stays blue, and its words change at their own size. */
+.page > :not(.tour), .tour > header { view-transition-name: panel; }
+.page > :not(.tour) > svg, .tour > header > svg { view-transition-name: stallion; }
+:root:has(.page)::view-transition-group(*) { animation-duration: 550ms; animation-timing-function: var(--ease); }
+:root:has(.page)::view-transition-group(panel) { border-radius: calc(var(--round-xl) * var(--zoom)); background: var(--blue); overflow: clip; }
+:root:has(.page)::view-transition-old(panel), :root:has(.page)::view-transition-new(panel) { height: 100%; object-fit: none; object-position: left top; overflow: clip; }
+:root:has(.page)::view-transition-old(panel) { animation-duration: 150ms; }
+:root:has(.page)::view-transition-new(panel) { animation-delay: 150ms; animation-duration: 300ms; }
+
+@media (max-width: 900px) { .tour > header > :first-child > :first-child > svg { view-transition-name: stallion; } } /* there it becomes the small one beside the name */
+@media (max-width: 640px) {
+  .steps { flex: 1 1 100%; justify-content: flex-start; max-width: none; }
+  .steps button { margin-left: auto; }
+}

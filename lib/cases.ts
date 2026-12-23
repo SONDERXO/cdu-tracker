@@ -22,14 +22,14 @@ function need<T>({ data, error }: { data: unknown; error: { message: string } | 
 }
 
 export type Color = 'blue' | 'teal' | 'green' | 'berry' | 'rust' | 'slate';
-type Profile = { id: string; name: string; email: string; color: Color; dark: boolean };
+type Profile = { id: string; name: string; email: string; color: Color; dark: boolean; toured: boolean };
 
 /** The signed-in person: null when nobody is, and `profile` is null when the account is not a student. */
 export const getAccount = cache(async () => {
   const db = await connect();
   const { data } = await db.auth.getClaims();
   if (!data) return null;
-  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, color, dark')
+  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, color, dark, toured')
     .eq('id', data.claims.sub).eq('role', 'student').maybeSingle());
   return { profile };
 });

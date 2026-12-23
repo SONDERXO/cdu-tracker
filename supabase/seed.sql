@@ -13,7 +13,8 @@ from (values
 insert into auth.identities (user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
   select id, id::text, 'email', jsonb_build_object('sub', id, 'email', email), now(), now(), now() from auth.users;
 
-update public.profiles set section_id = (select id from public.sections where year_level = 3 and name = 'B') where name = 'Mika Reyes';
+-- Mika knows the site. Nina gets the tour.
+update public.profiles set section_id = (select id from public.sections where year_level = 3 and name = 'B'), toured = true where name = 'Mika Reyes';
 
 -- Mika's cases, as in the approved mockups.
 insert into public.entries (student_id, requirement_id, status, occurred_at, signed_at, fields)

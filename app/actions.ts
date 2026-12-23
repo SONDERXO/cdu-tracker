@@ -52,6 +52,13 @@ export async function setLook(new_color: Color, new_dark: boolean): Promise<stri
   return finish((await (await connect()).rpc('set_look', { new_color, new_dark })).error);
 }
 
+/** Leaves the tour, seen or skipped, for the site or for the Excel import. It does not open by itself again. */
+export async function endTour(excel: boolean): Promise<string | null> {
+  const problem = finish((await (await connect()).rpc('end_tour')).error);
+  if (problem) return problem;
+  redirect(excel ? '/settings/excel' : '/');
+}
+
 /** Saves a new case, or changes the one with this id. */
 export async function saveCase(id: string | null, requirement: string, form: FormData): Promise<string | null> {
   const [student, board, fields] = await Promise.all([getStudent(), getBoard(), getFields()]);

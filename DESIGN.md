@@ -15,6 +15,15 @@ A blue and white tool that tells a nursing student what to do next. It is a webs
 5. The menu is a blue panel on the left, and a blue header at 900 px and below. No hidden menu, no bottom tab bar.
 6. Reading order, keyboard order and visual order are the same.
 
+## The tour
+
+A first visit opens `/start`: a blue page like the login page, then the site with practice cases, then a choice of how to begin. It has the student's own color.
+
+- It uses the real screens, not pictures of them, so it is never out of date. Nothing a student does there is saved, and the first page says so.
+- Only the big line and the sentence under it talk. The line says what the screen is for, or what was just finished. The sentence says what to do and names the button. No pop-ups, no arrows, no dimmed screen.
+- What to press next has a soft band around it. Everything else works too, and the next step follows from what is done, not from a step count.
+- "Skip" is always there. Settings opens the tour again.
+
 ## Size
 
 `--zoom` in `app/globals.css` sets the size of everything: 0.8 on laptops, 0.9 at 900 px and below. Every size in this file is before zoom, so 18 px text shows as 14.4 px on a laptop. Use `--screen` for the height of the window, never `100dvh`.
@@ -68,9 +77,9 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 ## Motion
 
-`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed, also their own to-do. It uses the blues, never blocks a click, and is for those moments only. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
+`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed, also their own to-do. It uses the blues, never blocks a click, and is for those moments only. In the tour, the band around what to press next beats three times. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
 
-Lines of a list glide to their new place in 300 ms (`useGlide` in `components/hooks.ts`), so a student sees where something went. A tap must still count while they move, so never use the browser's view transitions for this. A ticked line stays 0.7 seconds first: the next one must not jump away from under a quick finger.
+Lines of a list glide to their new place in 300 ms (`useGlide` in `components/hooks.ts`), so a student sees where something went. A tap must still count while they move, so never use the browser's view transitions for this. Those are only for the blue page of the tour, which closes into the menu and opens again at the end. A ticked line stays 0.7 seconds first: the next one must not jump away from under a quick finger.
 
 ## Controls and states
 
