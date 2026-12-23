@@ -53,9 +53,9 @@ export const needs = (area: Area, board: { id: string; name: string; done: numbe
 /** Deliveries first, because they must be signed within a day. */
 const USUAL = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
 /** The five choices on top of the log form. After a duty, also the morning after, they start with what is still open there. `items` must be loggable. */
-export function quick(items: { id: string; name: string; done: number; required: number; scope: string }[], plan: Plan, today: string) {
+export function quick(items: { id: string; name: string; done: number; required: number }[], plan: Plan, today: string) {
   const area = plan[today] ?? plan[plus(today, -1)];
-  const open = area ? needs(area, items.filter((r) => r.scope !== 'group')).map((r) => r.id) : [];
+  const open = area ? needs(area, items).map((r) => r.id) : [];
   return { ids: [...new Set([...open, ...USUAL])].slice(0, USUAL.length), area: open.length ? area : undefined };
 }
 

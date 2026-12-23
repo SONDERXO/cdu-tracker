@@ -1,6 +1,6 @@
 begin;
 \ir setup.psql
-select plan(30);
+select plan(32);
 create temp table e (name text primary key, id uuid);
 grant all on e to authenticated;
 
@@ -33,7 +33,9 @@ select lives_ok($$ insert into public.entries (requirement_id, status) values ('
 select throws_ok($$ insert into public.entries (requirement_id, status) values ('prc-dr-handled', 'submitted') $$, 'Fill in: Date and time of delivery.', 'a sent case needs its date');
 select throws_ok($$ insert into public.entries (requirement_id, status, occurred_at) values ('prc-dr-handled', 'draft', now() + interval '1 day') $$, 'That date is in the future. Pick the day it happened.', 'a case cannot be in the future');
 select throws_ok($$ select tests.log('ana', 'chn-case-loads', 'submitted', '{"soapie2Date": ""}') $$, 'Fill in: SOAPIE 2 date.', 'a case load needs all four dates');
-select throws_ok($$ select tests.log('ana', 'mcn-ob-gyne-case-study') $$, 'You are not in a group for this course yet. Ask your teacher to add you.', 'group work needs a group');
+select lives_ok($$ select tests.log('ana', r) from unnest(array['mcn-ob-gyne-case-study', 'psych-case-study', 'research', 'chn-survey', 'chn-bench-conference']) r $$, 'a student marks work done with others for themselves, without a group');
+select lives_ok($$ select tests.log('ben', 'chn-survey') $$, 'a classmate marks their own');
+select results_eq($$ select distinct student_id from public.entries $$, $$ values (tests.id('ben')) $$, 'and does not see the one of ana');
 select tests.log('ana', 'psych-journal', 'draft');
 select throws_ok($$ select tests.log('ana', 'psych-journal', 'draft') $$, 'There is already an entry for this. Open that one instead.', 'a document has one entry');
 

@@ -49,9 +49,9 @@ test('Today shows duty from the day before, and says the same place only once', 
 });
 
 test('the log form starts with what is still open at the duty of today or last night', () => {
-  const item = (id: string, done = 0, scope = 'individual') => ({ id, name: id, done, required: 3, scope });
+  const item = (id: string, done = 0) => ({ id, name: id, done, required: 3 });
   const usual = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
-  const items = [...usual.map((id) => item(id)), item('ms-or-minor'), item('ms-surgical-case-study', 0, 'group'), item('chn-wound')];
+  const items = [...usual.map((id) => item(id)), item('ms-or-minor'), item('chn-wound')];
   assert.deepEqual(quick(items, {}, today), { ids: usual, area: undefined });
   assert.deepEqual(quick(items, { [today]: 'OR' }, today), { ids: ['prc-or-major', 'prc-or-circulating', 'ms-or-minor', 'prc-dr-assisted', 'prc-dr-handled'], area: 'OR' });
   assert.equal(quick(items, { '2027-01-12': 'CHN' }, today).ids[0], 'chn-wound', 'a night duty is logged the next morning');

@@ -11,12 +11,12 @@ import { Problem } from './tasks';
 import css from './cases.module.css';
 
 /** For work with nothing to fill in, such as a case study. */
-export function SaveDone({ id, group = false, white = false }: { id: string; group?: boolean; white?: boolean }) {
+export function SaveDone({ id, white = false }: { id: string; white?: boolean }) {
   const { saving, error, save } = useSave();
   return (
     <div className={css.under}>
       <button type="button" className={`btn ${white ? 'white' : 'solid'}`} disabled={saving} onClick={() => save(() => saveCase(null, id, new FormData()), confetti)}>
-        {saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />{group ? 'Mark as done for our group' : 'Mark as done'}</>}
+        {saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />Mark as done</>}
       </button>
       <Problem text={error} />
     </div>

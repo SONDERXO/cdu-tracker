@@ -1,6 +1,6 @@
 export type Requirement = {
   id: string; name: string; course_code: string; track: 'PRC' | 'COLLEGE'; required_count: number;
-  unit: 'case' | 'activity' | 'simulation' | 'caseLoad' | 'document' | 'checklist'; scope: 'individual' | 'group' | 'class';
+  unit: 'case' | 'activity' | 'simulation' | 'caseLoad' | 'document' | 'checklist';
   description: string; rules: string[]; suggested_examples: string[]; date_field: string | null; guidebook_fields: string[];
   checklist: string[]; document_contents: string[];
 };

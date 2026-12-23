@@ -48,7 +48,7 @@ export default async function Today() {
           <div className={css.two}>
             {toHandIn.map(({ item, day }) => (
               <section key={item.id} className={`tile ${tasksCss.small}`}>
-                <div><h2>Hand in your {item.name.replace('-', '\u2011')}</h2><p>{item.scope === 'group' && 'With your group. '}{dueLine(day, today)}</p></div>
+                <div><h2>Hand in your {item.name.replace('-', '\u2011')}</h2><p>{dueLine(day, today)}</p></div>
                 <Link href={`/cases/${item.id}`} className="btn outline">Open it<span className="hidden">: {item.name}</span></Link>
               </section>
             ))}

@@ -1,6 +1,9 @@
 begin;
 \ir setup.psql
 select plan(20);
+-- No requirement is shared now. The rules for shared work are still in the database, so they stay tested.
+update public.requirements set scope = 'group' where id = 'mcn-ob-gyne-case-study';
+update public.requirements set scope = 'class' where id = 'chn-survey';
 
 -- The worked example in the brief.
 select tests.verified('ana', 'prc-dr-handled', 3);
