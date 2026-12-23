@@ -4,6 +4,7 @@ import { Blocks, Switch } from '@/components/cases';
 import css from '@/components/cases.module.css';
 import { getBoard } from '@/lib/cases';
 import { left, percent } from '@/lib/progress';
+import { casesLine } from '@/lib/voice';
 
 export const metadata: Metadata = { title: 'PRC cases' };
 
@@ -17,7 +18,7 @@ export default async function Prc() {
         <h1>{n ? <>{n}&nbsp;case{n > 1 && 's'} to&nbsp;go.</> : <>All cases&nbsp;done.</>}</h1>
         <Switch on="PRC" prc={percent(items)} college={percent(board.filter((r) => r.track === 'COLLEGE'))} />
       </div>
-      <p className="lead">{n ? <>Finished one? Pick an empty block to log&nbsp;it.</> : <>Every PRC case is&nbsp;logged.</>}</p>
+      <p className="lead">{casesLine(items)}</p>
       <div className={css.board}>
         {items.map((r) => (
           <section key={r.id}>

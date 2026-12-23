@@ -21,7 +21,7 @@ export default async function College({ searchParams }: { searchParams: Promise<
         <h1>{n ? <>{n}&nbsp;requirement{n > 1 && 's'} to&nbsp;go.</> : <>College is&nbsp;done.</>}</h1>
         <Switch on="College" prc={percent(board.filter((r) => r.track === 'PRC'))} college={percent(all)} />
       </div>
-      <p className="lead">Pick a course to see what is&nbsp;left.</p>
+      <p className="lead">{n ? <>Pick a course to see what is&nbsp;left.</> : <>Every requirement is done. Go&nbsp;celebrate.</>}</p>
       <nav aria-label="Course" className={css.courses}>
         {COURSES.map(([c, label]) => {
           const p = percent(all.filter((r) => r.course_code === c));

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { CaseForm } from '@/components/log';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
 import { lastUsed } from '@/lib/progress';
+import { logLine } from '@/lib/voice';
 
 export const metadata: Metadata = { title: 'Log a case' };
 
@@ -14,7 +15,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ fo
   return (
     <>
       <h1>What did you&nbsp;do?</h1>
-      <p className="lead">Pick one, check the details,&nbsp;save.</p>
+      <p className="lead">{logLine(Date.now())}</p>
       <CaseForm items={items} fields={fields} start={start?.id} now={Date.now()} last={lastUsed(board.flatMap((r) => r.entries).filter((e) => e.student_id === student.id))} />
     </>
   );

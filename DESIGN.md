@@ -80,6 +80,8 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 Short, plain and friendly. Say what to do ("Get your assisted delivery signed"), not what the system thinks ("Status: pending"). Buttons name their action. Put a time in words: "until 9:40 tonight". A deadline at 1 am is "tonight", not "tomorrow".
 
+The small line under the heading may be warm and a little funny: "All caught up. Go eat something." Those lines live in `lib/voice.ts`. Never joke about a deadline, a patient or an error.
+
 ## Logo
 
 An original white stallion (`Stallion` in `components/icon.tsx`), always white on the accent color. Never use the logo of a school or a team. There is no mascot.

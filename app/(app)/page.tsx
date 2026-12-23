@@ -4,6 +4,7 @@ import { SignTask } from '@/components/tasks';
 import tasksCss from '@/components/tasks.module.css';
 import { getToday } from '@/lib/cases';
 import { dayWord, timeLeft } from '@/lib/time';
+import { caughtUp, greeting } from '@/lib/voice';
 import css from './today.module.css';
 
 export const metadata: Metadata = { title: 'Today' };
@@ -16,12 +17,12 @@ export default async function Today() {
   const which = n === 1 ? 'It' : 'The first one';
   const hint = open.length
     ? timeLeft(open[0].due, now).late ? `${which} is past 24\u00a0hours.` : `${which} runs out\u00a0${dayWord(open[0].due, now)}.`
-    : n ? 'Nothing is urgent\u00a0now.' : 'Finished a case? Log it while the details are\u00a0fresh.';
+    : n ? 'Nothing is urgent\u00a0now.' : caughtUp(now);
 
   return (
     <>
       <h1 aria-live="polite">{n || 'Nothing'}{n ? `\u00a0thing${n > 1 ? 's' : ''}` : ''} to&nbsp;do.</h1>
-      <p className="lead">Hi {first}. {hint}</p>
+      <p className="lead">{greeting(first, now)} {hint}</p>
       {!n && <Link href="/log" className={`btn solid ${css.log}`}>Log a case</Link>}
       <div className={css.list}>
         {toSign.map((t) => <SignTask key={t.id} task={t} now={now} quiet={t.id !== open[0]?.id} link />)}
