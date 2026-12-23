@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useOptimistic, useState, useTransition } from 'react';
+import { useOptimistic, useState, useTransition, type ReactNode } from 'react';
 import { deleteCase, saveCase, tickTopic } from '@/app/actions';
 import type { Item } from '@/lib/cases';
 import { confetti } from './confetti';
@@ -23,7 +23,7 @@ export function SaveDone({ id, group = false, white = false }: { id: string; gro
   );
 }
 
-export function Reading({ item, ticks }: { item: Item; ticks: string[] }) {
+export function Reading({ item, ticks, children }: { item: Item; ticks: string[]; children: ReactNode }) {
   const [on, flip] = useOptimistic(ticks, (now, topic: string) => (now.includes(topic) ? now.filter((t) => t !== topic) : [...now, topic]));
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +37,7 @@ export function Reading({ item, ticks }: { item: Item; ticks: string[] }) {
     <>
       <h1 aria-live="polite">{item.name}, {item.done ? 'done.' : open ? `${open}\u00a0topic${open > 1 ? 's' : ''} to\u00a0go.` : 'ready.'}</h1>
       <p className="lead">{item.description}</p>
+      {children}
       <div className={css.split}>
         <ul className={`tile ${css.topics}`}>
           {item.checklist.map((t) => (

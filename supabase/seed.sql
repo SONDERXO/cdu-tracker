@@ -37,3 +37,6 @@ insert into public.checklist_ticks (student_id, requirement_id, item)
 
 insert into public.duties (student_id, day, area) select '00000000-0000-4000-8000-0000000000a1', (now() at time zone 'Asia/Manila')::date + ago, area
   from (values (-5, 'OR'), (-4, 'OR'), (2, 'OR'), (3, 'OR'), (5, 'DR'), (6, 'DR'), (12, 'CHN'), (13, 'CHN'), (19, 'PSY'), (26, 'MS')) t (ago, area);
+
+insert into public.due_dates (student_id, requirement_id, day) values
+  ('00000000-0000-4000-8000-0000000000a1', 'mcn-ob-gyne-case-study', (now() at time zone 'Asia/Manila')::date + 9);

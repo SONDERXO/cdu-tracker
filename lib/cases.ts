@@ -1,8 +1,10 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import { upcoming } from './due.ts';
 import type { Area, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
+import { dayOf } from './time.ts';
 
 const SHORT: Record<string, string> = {
   'prc-or-major': 'Major operation', 'prc-or-circulating': 'Circulating', 'prc-dr-cord-care': 'Cord care',
@@ -74,21 +76,24 @@ export const getTicks = async (requirement: string) =>
 export const getDuties = async (): Promise<Plan> =>
   Object.fromEntries(need<{ day: string; area: Area }[]>(await (await connect()).from('duties').select('day, area').order('day')).map((d) => [d.day, d.area]));
 
+/** The due dates the student set, by requirement id. */
+export const getDue = cache(async (): Promise<Record<string, string>> =>
+  Object.fromEntries(need<{ requirement_id: string; day: string }[]>(await (await connect()).from('due_dates').select('requirement_id, day')).map((d) => [d.requirement_id, d.day])));
+
 export const getSections = async () =>
   need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));
 
-/** What the student has to do today: signatures first, the most urgent on top. A case signed minutes ago stays, so it can be undone. */
+/** What the student has to do today: signatures first, the most urgent on top, then what is due soon. A case signed minutes ago stays, so it can be undone. */
 export const getToday = cache(async () => {
-  const [{ first, id }, board] = await Promise.all([getStudent(), getBoard()]);
+  const [{ first, id }, board, due] = await Promise.all([getStudent(), getBoard(), getDue()]);
   const mine = board.flatMap((item) => item.entries.filter((e) => e.student_id === id).map((e) => ({ item, e, state: stateOf(e, item) })));
   const justSigned = Date.now() - 10 * 60_000;
-  return {
-    first,
-    toSign: mine.filter(({ item, e, state }) => state === 'unsigned' || (state === 'logged' && item.date_field === 'deliveryDateTime' && Date.parse(e.signed_at!) > justSigned))
+  const toSign = mine.filter(({ item, e, state }) => state === 'unsigned' || (state === 'logged' && item.date_field === 'deliveryDateTime' && Date.parse(e.signed_at!) > justSigned))
       .map(({ item, e, state }) => ({ id: e.id, name: item.name.toLowerCase(), due: Date.parse(e.occurred_at!) + 86_400_000, done: state === 'logged' }))
-      .sort((a, b) => a.due - b.due),
-    toFinish: mine.filter(({ state }) => state === 'draft' || state === 'returned')
-      .map(({ item, e }) => ({ id: e.id, name: item.name, kind: e.fields.caseLoadType, comment: e.review_comment })),
-  };
+      .sort((a, b) => a.due - b.due);
+  const toFinish = mine.filter(({ state }) => state === 'draft' || state === 'returned')
+      .map(({ item, e }) => ({ id: e.id, name: item.name, kind: e.fields.caseLoadType, comment: e.review_comment }));
+  const toHandIn = upcoming(board, due, dayOf(Date.now()));
+  return { first, toSign, toFinish, toHandIn, count: toSign.filter((t) => !t.done).length + toFinish.length + toHandIn.length };
 });
 export type SignTask = { id: string; name: string; due: number; done: boolean };

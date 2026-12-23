@@ -5,7 +5,7 @@ import { getAccount, getToday } from '@/lib/cases';
 
 /** The number beside "Today". The menu still works when it cannot load. */
 async function OpenCount() {
-  const n = await getToday().then(({ toSign, toFinish }) => toSign.filter((t) => !t.done).length + toFinish.length, () => 0);
+  const n = await getToday().then(({ count }) => count, () => 0);
   return n ? <span className={navCss.count}>{n}<span className="hidden"> to do</span></span> : null;
 }
 

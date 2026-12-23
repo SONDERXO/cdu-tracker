@@ -25,7 +25,7 @@ export function month(ym: string) {
 }
 
 /** The day `by` days later, or earlier. */
-const plus = (day: string, by: number) => new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
+export const plus = (day: string, by: number) => new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
 
 /** The month `by` months later, or earlier. */
 export function shift(ym: string, by: number) {

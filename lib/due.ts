@@ -1,0 +1,13 @@
+import { longDay, plus } from './duty.ts';
+import { left } from './progress.ts';
+
+/** Today shows a due date from this many days before. A case study is due two weeks after the case. */
+const AHEAD = 14;
+
+/** "Due Friday, January 22." */
+export const dueLine = (day: string, today: string) =>
+  day < today ? `It was due ${longDay(day)}.` : day === today ? 'Due today.' : day === plus(today, 1) ? 'Due tomorrow.' : `Due ${longDay(day)}.`;
+
+/** Open work that is due soon or late, the most urgent first. `due` holds a day for each requirement id. */
+export const upcoming = <T extends { id: string; done: number; required: number }>(items: T[], due: Record<string, string>, today: string) =>
+  items.filter((r) => left(r) && due[r.id] && due[r.id] <= plus(today, AHEAD)).map((item) => ({ item, day: due[item.id] })).sort((a, b) => a.day.localeCompare(b.day));

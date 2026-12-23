@@ -108,6 +108,12 @@ export async function tickTopic(requirement_id: string, item: string, on: boolea
   return finish(error?.code === '23505' ? null : error); // already ticked on another device
 }
 
+/** An empty `day` takes the due date away. */
+export async function setDue(requirement_id: string, day: string): Promise<string | null> {
+  const dates = (await connect()).from('due_dates');
+  return finish((day ? await dates.upsert({ requirement_id, day }, { onConflict: 'student_id,requirement_id' }) : await dates.delete().eq('requirement_id', requirement_id)).error);
+}
+
 /** Saving twice is harmless, so a student can press Save again when half of it failed. */
 export async function saveDuties(set: { day: string; area: Area }[], drop: string[]): Promise<string | null> {
   const duties = async () => (await connect()).from('duties');

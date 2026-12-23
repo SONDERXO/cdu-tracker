@@ -4,7 +4,8 @@ import { Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
 import tasksCss from '@/components/tasks.module.css';
 import { getBoard, getDuties, getToday } from '@/lib/cases';
-import { AREAS, headline, needs, soon } from '@/lib/duty';
+import { dueLine } from '@/lib/due';
+import { AREAS, headline, needs, plus, soon } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
 import { caughtUp, greeting } from '@/lib/voice';
 import css from './today.module.css';
@@ -12,13 +13,14 @@ import css from './today.module.css';
 export const metadata: Metadata = { title: 'Today' };
 
 export default async function Today() {
-  const [{ first, toSign, toFinish }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
+  const [{ first, toSign, toFinish, toHandIn, count: n }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
   const now = Date.now(), today = dayOf(now);
   const open = toSign.filter((t) => !t.done);
-  const n = open.length + toFinish.length;
   const which = n === 1 ? 'It' : 'The first one';
   const hint = open.length
     ? timeLeft(open[0].due, now).late ? `${which} is past 24\u00a0hours.` : `${which} runs out\u00a0${dayWord(open[0].due, now)}.`
+    : toHandIn[0]?.day < today ? `${which} is past its due\u00a0date.`
+    : toHandIn[0]?.day <= plus(today, 1) ? `${which} is due\u00a0${toHandIn[0].day === today ? 'today' : 'tomorrow'}.`
     : n ? 'Nothing is urgent\u00a0now.' : caughtUp(now);
 
   return (
@@ -42,8 +44,14 @@ export default async function Today() {
             </section>
           );
         })}
-        {toFinish.length > 0 && (
+        {toHandIn.length + toFinish.length > 0 && (
           <div className={css.two}>
+            {toHandIn.map(({ item, day }) => (
+              <section key={item.id} className={`tile ${tasksCss.small}`}>
+                <div><h2>Hand in your {item.name.replace('-', '\u2011')}</h2><p>{item.scope === 'group' && 'With your group. '}{dueLine(day, today)}</p></div>
+                <Link href={`/cases/${item.id}`} className="btn outline">Open it<span className="hidden">: {item.name}</span></Link>
+              </section>
+            ))}
             {toFinish.map((t) => (
               <section key={t.id} className={`tile ${tasksCss.small}`}>
                 <div>
