@@ -25,11 +25,14 @@ export function Icon({ name, size = 22, weight = 2.2 }: { name: IconName; size?:
   );
 }
 
-/** The logo: an original white stallion. Always white on the accent color. */
+const EYE = 'M66 36.4C69.6 35.2 73.4 37 74.6 40.8C70.8 41.8 67.2 40.2 66 36.4Z';
+/** The logo: an original white stallion. Always white on the accent color. Its ear can move (`confetti`), and `data-lid` closes its eye (nav.module.css). */
 export function Stallion({ className }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" className={className}>
-      <path fill="currentColor" fillRule="evenodd" d="M17 98C14 66 26 35 52 19.5L53.5 5C61 9 65.5 14.5 67.5 22C74.5 27 78.5 33 81.5 41L92 62.5C94.3 67.5 93 72.5 88.7 74.4C84.5 76.2 80 75 76 72.3C71.5 69.8 65.5 69.6 61 71.8C57.6 77 58.6 82 62 87.5L47.2 90.6C46.2 64 52.4 45 64.5 29.5C49.6 41.6 41.8 62 42.6 91.8L33.8 94C33 62 42 39.6 58.5 22.6C38.4 35.6 28.4 60 28.8 95.2ZM66 36.4C69.6 35.2 73.4 37 74.6 40.8C70.8 41.8 67.2 40.2 66 36.4Z" />
+    <svg aria-hidden="true" viewBox="0 0 100 100" className={className} fill="currentColor">
+      <path fillRule="evenodd" d={`M17 98C14 66 26 35 52 19.5C56 15.5 63 16.5 67.5 22C74.5 27 78.5 33 81.5 41L92 62.5C94.3 67.5 93 72.5 88.7 74.4C84.5 76.2 80 75 76 72.3C71.5 69.8 65.5 69.6 61 71.8C57.6 77 58.6 82 62 87.5L47.2 90.6C46.2 64 52.4 45 64.5 29.5C49.6 41.6 41.8 62 42.6 91.8L33.8 94C33 62 42 39.6 58.5 22.6C38.4 35.6 28.4 60 28.8 95.2Z${EYE}`} />
+      <path data-ear="" style={{ transformOrigin: '66.5px 22px' }} d="M52 19.5L53.5 5C61 9 65.5 14.5 67.5 22Z" />
+      <g data-lid="" display="none"><path stroke="currentColor" d={EYE} /><path fill="none" stroke="var(--blue)" strokeWidth="1.9" strokeLinecap="round" d="M66 38C68.2 41 72 41.8 75 40" /></g>
     </svg>
   );
 }

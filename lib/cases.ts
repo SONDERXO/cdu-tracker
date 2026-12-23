@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { closeBy, upcoming } from './due.ts';
+import { closeBy, dated, upcoming } from './due.ts';
 import type { Duty, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
@@ -90,7 +90,7 @@ export const getTodos = cache(async (): Promise<Todo[]> =>
 export const getSections = async () =>
   need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));
 
-/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait. A case signed minutes ago stays, so it can be undone. */
+/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait, `free` is true when there is nothing at all. A case signed minutes ago stays, so it can be undone. */
 export const getToday = cache(async () => {
   const [{ first, id }, board, due, all] = await Promise.all([getStudent(), getBoard(), getDue(), getTodos()]);
   const mine = board.flatMap((item) => item.entries.filter((e) => e.student_id === id).map((e) => ({ item, e, state: stateOf(e, item) })));
@@ -102,6 +102,7 @@ export const getToday = cache(async () => {
       .map(({ item, e }) => ({ id: e.id, name: item.name, kind: e.fields.caseLoadType, comment: e.review_comment }));
   const toHandIn = upcoming(board, due, dayOf(Date.now()));
   const todos = closeBy(all, dayOf(Date.now()));
-  return { first, toSign, toFinish, toHandIn, todos, later: all.filter((t) => !t.done).length - todos.length, count: toSign.filter((t) => !t.done).length + toFinish.length + toHandIn.length + todos.length };
+  const later = all.filter((t) => !t.done).length - todos.length, count = toSign.filter((t) => !t.done).length + toFinish.length + toHandIn.length + todos.length;
+  return { first, toSign, toFinish, toHandIn, todos, later, count, free: !count && !later && !dated(board, due).length };
 });
 export type SignTask = { id: string; name: string; due: number; done: boolean };

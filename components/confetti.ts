@@ -1,9 +1,12 @@
 const COLORS = ['--blue', '--navy', '--select', '--field'];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** Paper falls over the whole screen, then cleans up after itself. Nothing moves when the visitor's device asks for less motion. */
+/** Paper falls over the whole screen, then cleans up after itself, and the stallion flicks its ear. Nothing moves when the visitor's device asks for less motion. */
 export function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // On a laptop that is the big stallion, on a phone the one in the header.
+  const ear = [...document.querySelectorAll('[data-ear]')].filter((e) => e.getClientRects().length).at(-1);
+  ear?.animate([{}, { transform: 'rotate(-17deg)', offset: 0.2 }, { transform: 'rotate(3deg)', offset: 0.42 }, { transform: 'rotate(-13deg)', offset: 0.62 }, {}], { duration: 620, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
   const layer = document.createElement('div');
   layer.dataset.confetti = '';
   layer.ariaHidden = 'true';

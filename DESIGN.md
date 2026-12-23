@@ -91,7 +91,9 @@ The small line under the heading may be warm and a little funny: "All caught up.
 
 ## Logo
 
-An original white stallion (`Stallion` in `components/icon.tsx`), always white on the accent color. Never use the logo of a school or a team. There is no mascot.
+An original white stallion (`Stallion` in `components/icon.tsx`), always white on the accent color: small beside the name, and large at the bottom of the menu. Never use the logo of a school or a team. There is no mascot.
+
+The large one reacts, and on a phone the small one does. When confetti falls, its ear flicks twice. When nothing is left to do, it closes its eye and lowers its ear. It does nothing else.
 
 ## Never
 
