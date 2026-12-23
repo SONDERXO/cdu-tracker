@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countDone, lastUsed, left, nextStep, percent, stateOf, type Entry } from './progress.ts';
+import { countDone, lastUsed, left, needsDetails, nextStep, percent, stateOf, type Entry } from './progress.ts';
 
-const entry = (more: Partial<Entry> = {}): Entry => ({ id: '1', requirement_id: 'x', student_id: 's', status: 'submitted', occurred_at: null, signed_at: null, fields: {}, review_comment: null, created_at: '', ...more });
+const entry = (more: Partial<Entry> = {}): Entry => ({ id: '1', requirement_id: 'x', student_id: 's', status: 'submitted', occurred_at: null, signed_at: null, fields: {}, review_comment: null, created_at: '', carried: false, ...more });
 const delivery = { date_field: 'deliveryDateTime', unit: 'case' as const }, wound = { date_field: 'datePerformed', unit: 'case' as const };
 const load = { date_field: null, unit: 'caseLoad' as const };
 
@@ -50,4 +50,14 @@ test('the form starts with the newest hospital, nurse and teacher, and never wit
     entry({ created_at: '2026-01-02', fields: { agency: 'Old', nurseOnDuty: 'R. Cortez, RN' } }),
   ]);
   assert.deepEqual(used, { agency: ['New', 'Old'], nurseOnDuty: ['R. Cortez, RN'], clinicalTeacher: ['D. Ramos'] });
+});
+
+test('a case from Excel counts, also without a signature or a type', () => {
+  const old = entry({ carried: true }), delivery = { date_field: 'deliveryDateTime', unit: 'case' as const };
+  assert.equal(stateOf(old, delivery), 'logged');
+  assert.ok(needsDetails(old, delivery));
+  assert.ok(!needsDetails(entry({ carried: true, occurred_at: '2026-01-01' }), delivery));
+  assert.ok(!needsDetails(old, { date_field: null, unit: 'document' }), 'a document has nothing to add');
+  assert.equal(countDone(delivery, [old, entry()]), 1, 'one that was logged here still needs its signature');
+  assert.equal(countDone({ date_field: null, unit: 'caseLoad' }, [entry({ id: '1', carried: true }), entry({ id: '2', carried: true }), entry({ id: '3', fields: { caseLoadType: 'Family' } })]), 3);
 });

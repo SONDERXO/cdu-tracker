@@ -7,6 +7,8 @@ export type Requirement = {
 export type Entry = {
   id: string; requirement_id: string; student_id: string; status: 'draft' | 'submitted' | 'verified' | 'returned';
   occurred_at: string | null; signed_at: string | null; fields: Record<string, string>; review_comment: string | null; created_at: string;
+  /** It came from the Excel tracker, so its date and details can be missing. */
+  carried: boolean;
 };
 export type State = 'draft' | 'returned' | 'unsigned' | 'logged' | 'verified';
 
@@ -15,14 +17,18 @@ export const needsSignature = (r: Pick<Requirement, 'date_field'>) => r.date_fie
 
 export function stateOf(e: Entry, r: Pick<Requirement, 'date_field'>): State {
   if (e.status !== 'submitted') return e.status;
-  return needsSignature(r) && !e.signed_at ? 'unsigned' : 'logged';
+  return needsSignature(r) && !e.signed_at && !e.carried ? 'unsigned' : 'logged';
 }
+
+/** A case from the Excel tracker that still misses its date or its details. */
+export const needsDetails = (e: Entry, r: Pick<Requirement, 'date_field' | 'unit'>) =>
+  e.carried && ((!!r.date_field && !e.occurred_at) || (r.unit === 'caseLoad' && !e.fields.caseLoadType));
 
 /** How many entries count. Teachers do not use the site yet, so a logged entry counts. When they do, count only `verified` here. */
 export function countDone(r: Pick<Requirement, 'date_field' | 'unit'>, entries: Entry[]) {
   const done = entries.filter((e) => ['logged', 'verified'].includes(stateOf(e, r)));
-  // Two case loads of the same type count once.
-  return r.unit === 'caseLoad' ? new Set(done.map((e) => e.fields.caseLoadType)).size : done.length;
+  // Two case loads of the same type count once. Those from Excel have no type yet, so each one counts.
+  return r.unit === 'caseLoad' ? new Set(done.map((e) => e.fields.caseLoadType ?? e.id)).size : done.length;
 }
 
 /** The average share, as a whole percent. Rounds down, so 100 means done. The tiny extra makes three thirds a whole. */

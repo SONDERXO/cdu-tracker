@@ -7,7 +7,7 @@ import { DeleteCase } from '@/components/finish';
 import { Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
-import { stateOf } from '@/lib/progress';
+import { needsDetails, stateOf } from '@/lib/progress';
 import { moment, shortDate } from '@/lib/time';
 
 export const metadata: Metadata = { title: 'One case' };
@@ -42,7 +42,7 @@ export default async function Case({ params }: { params: Promise<{ id: string }>
         {state !== 'unsigned' && (
           <section className={css.ok}>
             <Icon name={state === 'logged' || state === 'verified' ? 'check' : 'pen'} size={64} weight={2.4} />
-            <div><h2>{TILE[state][0]}</h2><p>{entry.review_comment ?? TILE[state][1]}</p></div>
+            <div><h2>{TILE[state][0]}</h2><p>{entry.review_comment ?? (needsDetails(entry, item) ? 'It came from your Excel tracker and counts already. Add the details when you have\u00a0time.' : TILE[state][1])}</p></div>
           </section>
         )}
         {facts.length > 0 && <dl className={`tile ${css.facts}`}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}

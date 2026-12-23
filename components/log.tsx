@@ -27,14 +27,14 @@ export function CaseForm({ items, fields, now, last, top = [], start, entry }: P
   const router = useRouter();
   const time = useNow(now);
   const [id, setId] = useState(start ?? top[0] ?? items[0].id);
-  const [day, setDay] = useState(entry?.occurred_at ? dayOf(Date.parse(entry.occurred_at)) : dayOf(now));
+  const [day, setDay] = useState(entry?.occurred_at ? dayOf(Date.parse(entry.occurred_at)) : entry ? '' : dayOf(now));
   const [hour, setHour] = useState(entry?.occurred_at ? timeOf(Date.parse(entry.occurred_at)) : '');
   const [signed, setSigned] = useState(entry?.signed_at ? dayOf(Date.parse(entry.signed_at)) : '');
   const item = items.find((r) => r.id === id)!;
   const shown = top.flatMap((x) => items.filter((r) => r.id === x)), others = items.filter((r) => !top.includes(r.id)), other = !top.includes(id);
   const mine = fields.filter((f) => item.guidebook_fields.includes(f.key)).sort((a, b) => place(a) - place(b));
   const timed = fields.find((f) => f.key === item.date_field)?.type === 'datetime';
-  const delivery = needsSignature(item), at = delivery && !signed ? instant(day, hour) : null;
+  const delivery = needsSignature(item), at = delivery && !signed && !entry?.carried ? instant(day, hour) : null;
   const more = mine.filter((f) => folded(f.key));
   const first = (f: Field) => entry?.fields[f.key] ?? (entry ? '' : last[f.key]?.[0] ?? '');
 

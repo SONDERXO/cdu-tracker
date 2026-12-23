@@ -80,6 +80,7 @@ Lines of a list glide to their new place in 300 ms (`useGlide` in `components/ho
 - After a save, the keyboard moves to the next control, and the big line is read out by screen readers.
 - Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
 - Of the empty blocks in a row, only the next one can be pressed and says "Log it". The others are outlines.
+- A case from the Excel tracker without its details counts, but looks unfinished: a blue outline on the page color, "Done" and "Add details".
 - Undo is better than "Are you sure?".
 - What a student wrote opens in its place when they tap it. "Remove" is in there, so one wrong tap deletes nothing.
 - Native controls first: a real date field, a real select. The likely days (today, tomorrow, next week) come before the calendar. A due date is never in the past, but a late to-do may keep the one it has.

@@ -8,6 +8,7 @@ import type { Duty } from '@/lib/duty';
 import { needsSignature } from '@/lib/progress';
 import { connect } from '@/lib/supabase';
 import { instant } from '@/lib/time';
+import { toAdd } from '@/lib/tracker';
 
 // Each action returns what went wrong in plain words, or null when it worked.
 // The database knows who is asking and checks every change, so a student can only touch their own cases.
@@ -100,6 +101,21 @@ export async function markSigned(id: string, signed: boolean): Promise<string | 
 export async function deleteCase(id: string): Promise<string | null> {
   const { data, error } = await (await connect()).from('entries').delete().eq('id', id).select('id');
   return finish(error, data);
+}
+
+/** Adds what the Excel tracker has and the site does not. Only the counts come here. The file, with the names of classmates, stays in the browser. */
+export async function importCases(counts: Record<string, number>): Promise<string | null> {
+  const rows = (await getBoard()).flatMap((item) => Array.from({ length: toAdd(item, counts[item.id]) }, () => ({ requirement_id: item.id, status: 'submitted', carried: true })));
+  if (!rows.length) return 'There is nothing new to add.';
+  return finish((await (await connect()).from('entries').insert(rows)).error);
+}
+
+/** Takes out the last import, except the cases the student has filled in since. One import is saved in one go, so its cases have the same time. */
+export async function undoImport(): Promise<string | null> {
+  const db = await connect();
+  const { data, error } = await db.from('entries').select('created_at').eq('carried', true).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (error || !data) return error ? words(error) : GONE;
+  return finish((await db.from('entries').delete().eq('carried', true).eq('created_at', data.created_at).is('occurred_at', null).eq('fields', '{}')).error);
 }
 
 export async function tickTopic(requirement_id: string, item: string, on: boolean): Promise<string | null> {

@@ -53,7 +53,7 @@ export const getBoard = cache(async (): Promise<Item[]> => {
   const [requirements, counts, entries] = await Promise.all([
     db.from('requirements').select('*').order('position'),
     db.from('batch_requirements').select('requirement_id, required_count').eq('batch_id', section.batch_id),
-    db.from('entries').select('id, requirement_id, student_id, status, occurred_at, signed_at, fields, review_comment, created_at').order('occurred_at').order('created_at'),
+    db.from('entries').select('id, requirement_id, student_id, status, occurred_at, signed_at, fields, review_comment, created_at, carried').order('occurred_at').order('created_at'),
   ]);
   const own = new Map(need<{ requirement_id: string; required_count: number }[]>(counts).map((c) => [c.requirement_id, c.required_count]));
   const all = need<Entry[]>(entries);

@@ -32,6 +32,8 @@
 .later { border-radius: 20px; box-shadow: inset 0 0 0 2px var(--pale); }
 .logged { background: var(--blue); color: var(--white); }
 .logged:hover { background: var(--blue-press); }
+.carried { background: var(--page); box-shadow: inset 0 0 0 2px var(--link); }
+.carried:hover { background: var(--pale); }
 .now { background: var(--navy); color: var(--white); }
 .now:hover { background: var(--navy); }
 

@@ -49,7 +49,7 @@ export function Reading({ item, ticks, children }: { item: Item; ticks: string[]
           {item.rules.length > 0 && <ul className={css.lines}>{item.rules.map((r) => <li key={r}>{r}</li>)}</ul>}
           <Problem text={error} />
           <div className={css.foot}>
-            {item.done ? <><p>Marked as&nbsp;done.</p><DeleteCase id={item.entries[0].id} to={`/cases/${item.id}`} label="Not done yet" /></>
+            {item.done ? <><p>{item.entries[0].carried ? <>Done in your Excel&nbsp;tracker.</> : <>Marked as&nbsp;done.</>}</p><DeleteCase id={item.entries[0].id} to={`/cases/${item.id}`} label="Not done yet" /></>
               : open ? <p>Tick every topic to finish&nbsp;it.</p> : <SaveDone id={item.id} white />}
           </div>
         </section>

@@ -1,6 +1,6 @@
 begin;
 \ir setup.psql
-select plan(32);
+select plan(37);
 create temp table e (name text primary key, id uuid);
 grant all on e to authenticated;
 
@@ -73,6 +73,17 @@ select tests.be('ana');
 update public.entries set status = 'submitted' where id = (select id from e where name = 'seen');
 delete from public.entries where id = (select id from e where name = 'seen');
 select is((select count(*) from public.entries where id = (select id from e where name = 'seen')), 1::bigint, 'a case a teacher has looked at cannot be deleted');
+
+-- Cases from the Excel tracker have no date and no details yet.
+select tests.be('ben');
+select lives_ok($$ insert into public.entries (requirement_id, status, carried) values ('prc-or-major', 'submitted', true), ('prc-or-major', 'submitted', true) $$, 'a case from Excel needs no date and no details');
+select throws_ok($$ insert into public.entries (requirement_id, status, carried, fields) values ('prc-dr-handled', 'submitted', true, '{"motherInitials": "Example Person"}') $$, 'Use initials only, such as M.S.', 'but it takes no full name');
+select throws_ok($$ update public.entries set carried = true $$, '42501', null, 'a case that was logged here cannot skip the checks later');
+select tests.be('ana');
+select is((select count(*) from public.entries where carried), 0::bigint, 'a classmate does not see what came from Excel');
+select tests.be('ben');
+delete from public.entries where carried and occurred_at is null and fields = '{}';
+select is((select count(*) from public.entries where carried), 0::bigint, 'an import can be taken back');
 
 select * from finish();
 rollback;

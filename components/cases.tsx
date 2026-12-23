@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Item } from '@/lib/cases';
-import { stateOf, type Entry, type State } from '@/lib/progress';
+import { needsDetails, stateOf, type Entry, type State } from '@/lib/progress';
 import { shortDate } from '@/lib/time';
 import { Icon, type IconName } from './icon';
 import css from './cases.module.css';
@@ -28,6 +28,12 @@ export function Switch({ on, prc, college }: { on: 'PRC' | 'College'; prc: numbe
 }
 
 function Block({ entry, item }: { entry: Entry; item: Item }) {
+  if (needsDetails(entry, item)) return (
+    <Link href={`/case/${entry.id}/edit`} className={`${css.block} ${css.carried}`}>
+      <Icon name="check" size={24} weight={2.6} />
+      <span><span className="hidden">{item.name}, </span><strong>Done</strong>Add details</span>
+    </Link>
+  );
   const { word, icon, style } = LOOK[stateOf(entry, item)];
   const title = entry.fields.caseLoadType ?? (entry.occurred_at ? shortDate(Date.parse(entry.occurred_at)) : 'Done');
   return (

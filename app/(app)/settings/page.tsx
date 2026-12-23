@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { signOut } from '@/app/actions';
 import { LookPicker } from '@/components/look';
 import css from '@/components/look.module.css';
@@ -22,6 +23,10 @@ export default async function Settings() {
             <div><dt>Section</dt><dd>{sectionName}</dd></div>
           </dl>
           <form action={signOut}><button className="btn outline">Sign out</button></form>
+        </section>
+        <section className={`tile ${css.pad} ${css.excel}`}>
+          <div><h2>Your Excel tracker</h2><p>Copy the cases you already have in&nbsp;it.</p></div>
+          <Link href="/settings/excel" className="btn outline">Bring in my Excel file</Link>
         </section>
       </div>
     </>

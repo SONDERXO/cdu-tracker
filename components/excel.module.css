@@ -1,0 +1,32 @@
+.tall { min-height: 380px; align-self: start; }
+.tall > :last-child:not(:first-child) { margin-top: auto; }
+.tall .low { margin-top: auto; }
+.tall .low + * { margin-top: 0; }
+.file { position: relative; width: 100%; cursor: pointer; }
+.file:has(:focus-visible) { outline: 3px solid var(--white); outline-offset: 3px; }
+.wide { width: 100%; }
+
+.steps { margin: var(--space-3) 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding: var(--space-4) 0 var(--space-4) 44px; border-top: 1px solid var(--pale); counter-increment: step; }
+.steps li:first-child { border-top: 0; }
+.steps li::before { content: counter(step); position: absolute; left: var(--space-1); font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--link); }
+.steps strong { font-weight: 600; }
+.steps p { color: var(--grey); }
+
+.find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-7); }
+.find [role='alert'] { width: 100%; }
+.find label { width: 100%; font-weight: 600; }
+.find input { flex: 1 1 280px; min-width: 0; max-width: 460px; height: 54px; padding: 0 var(--space-4); border: 2px solid var(--field); border-radius: var(--round-s); background: var(--page); font-weight: 600; }
+.lines { max-width: 700px; margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.lines li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--pale); }
+.lines strong { display: block; font-weight: 600; }
+.lines small, .list small { display: block; font-size: var(--text-s); font-weight: 400; color: var(--grey); }
+
+.list { margin-top: var(--space-3); padding: 0; }
+.list li:first-child { border-top: 1px solid var(--pale); }
+.list b { margin-left: auto; font-weight: 600; color: var(--link); }
+.link { min-height: var(--tap); padding: 0; border: 0; background: none; font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.warn { margin-top: var(--space-3); font-weight: 600; }
+.note { margin-top: var(--space-4); font-size: var(--text-m); color: var(--grey); }
+@media (max-width: 900px) { .tall { min-height: 0; } }
+@media (max-width: 640px) { .list { padding: 0; } }
