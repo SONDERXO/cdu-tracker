@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import type { Area, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
 
@@ -68,6 +69,9 @@ export const getFields = cache(async () =>
 
 export const getTicks = async (requirement: string) =>
   need<{ item: string }[]>(await (await connect()).from('checklist_ticks').select('item').eq('requirement_id', requirement)).map((t) => t.item);
+
+export const getDuties = async (): Promise<Plan> =>
+  Object.fromEntries(need<{ day: string; area: Area }[]>(await (await connect()).from('duties').select('day, area').order('day')).map((d) => [d.day, d.area]));
 
 export const getSections = async () =>
   need<{ id: string; name: string; year_level: number }[]>(await (await connect()).from('sections').select('id, name, year_level').order('year_level').order('name'));

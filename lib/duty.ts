@@ -1,0 +1,51 @@
+import { left } from './progress.ts';
+
+/** Where duty happens, what to bring, and which requirements can be met there, the most important first. A clinical teacher still has to check the lists. */
+export const AREAS = {
+  OR: { name: 'Operating Room', course: 'Medical-Surgical', code: 'MS', bring: 'Bring the green notebook.', ids: ['prc-or-major', 'prc-or-circulating', 'ms-or-minor', 'ms-surgical-case-study'] },
+  DR: { name: 'Delivery Room', course: 'Maternal and Child', code: 'MCN', bring: 'Bring the pink notebook.', ids: ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'mcn-labor-watch', 'mcn-apgar', 'mcn-leopolds', 'mcn-cord-dressing', 'mcn-ballard', 'mcn-postpartum', 'mcn-breastfeeding', 'mcn-ward-class', 'mcn-ob-gyne-case-study'] },
+  MS: { name: 'Special areas', course: 'Medical-Surgical', code: 'MS', bring: 'Bring the dark blue notebook.', ids: ['ms-spa', 'ms-er', 'ms-neuro', 'ms-hemo', 'ms-cd', 'ms-ortho'] },
+  CHN: { name: 'Community duty', course: 'Community Health', code: 'CHN', bring: 'Bring the brown notebook.', ids: ['chn-wound', 'chn-case-loads', 'chn-urine', 'chn-bench-conference', 'chn-survey'] },
+  PSY: { name: 'Psychiatric ward', course: 'Psychiatric', code: 'PSYCH', bring: 'Bring your journal notebook.', ids: ['psych-group-therapy', 'psych-ward-activity', 'psych-journal', 'psych-case-study'] },
+  RES: { name: 'Research day', course: 'Research', code: 'RESEARCH', bring: 'Go with your group.', ids: ['research'] },
+};
+export type Area = keyof typeof AREAS;
+/** Days such as "2027-01-15", each with its area. */
+export type Plan = Record<string, Area>;
+
+// A calendar day has no time zone. Reading and writing it as UTC keeps it the same day everywhere.
+const words = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...how }).format(Date.parse(day));
+/** "Friday, January 15". */
+export const longDay = (day: string) => words(day, { weekday: 'long', month: 'long', day: 'numeric' });
+
+export function month(ym: string) {
+  const first = new Date(`${ym}-01`), days: string[] = [];
+  for (const d = new Date(first); d.getUTCMonth() === first.getUTCMonth(); d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+  return { name: words(days[0], { month: 'long', year: 'numeric' }), blanks: first.getUTCDay(), days };
+}
+
+/** The month `by` months later, or earlier. */
+export function shift(ym: string, by: number) {
+  const d = new Date(`${ym}-01`);
+  d.setUTCMonth(d.getUTCMonth() + by);
+  return d.toISOString().slice(0, 7);
+}
+
+export const nextDuty = (plan: Plan, today: string) => Object.keys(plan).filter((d) => d >= today).sort()[0];
+
+/** "Operating Room on Friday." */
+export function headline(area: Area, day: string, today: string) {
+  const away = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
+  const when = away === 0 ? 'today' : away === 1 ? 'tomorrow' : `on ${words(day, away < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' })}`;
+  return `${AREAS[area].name} ${when}.`;
+}
+
+export type Need = { id: string; name: string; n: number };
+export const needs = (area: Area, board: { id: string; name: string; done: number; required: number }[]): Need[] =>
+  AREAS[area].ids.flatMap((id) => board.filter((r) => r.id === id && left(r))).map((r) => ({ id: r.id, name: r.name, n: left(r) }));
+
+/** What to save after planning. */
+export const changes = (old: Plan, now: Plan) => ({
+  set: Object.entries(now).filter(([day, area]) => old[day] !== area).map(([day, area]) => ({ day, area })),
+  drop: Object.keys(old).filter((day) => !now[day]),
+});

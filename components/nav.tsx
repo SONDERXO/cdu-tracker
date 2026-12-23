@@ -9,6 +9,7 @@ import css from './nav.module.css';
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: '/', label: 'Today', icon: 'today' },
   { href: '/cases', label: 'Cases', icon: 'cases' },
+  { href: '/duty', label: 'Duty', icon: 'duty' },
 ];
 
 export function Nav({ badge }: { badge: ReactNode }) {

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { changes, headline, month, needs, nextDuty, shift } from './duty.ts';
+
+const today = '2027-01-13'; // a Wednesday
+
+test('a month knows its name, its days and where it starts', () => {
+  const jan = month('2027-01');
+  assert.equal(jan.name, 'January 2027');
+  assert.equal(jan.blanks, 5);
+  assert.equal(jan.days.length, 31);
+  assert.equal(jan.days[0], '2027-01-01');
+  assert.equal(month('2028-02').days.length, 29);
+  assert.equal(shift('2027-01', -1), '2026-12');
+  assert.equal(shift('2026-12', 1), '2027-01');
+});
+
+test('the next duty is today or later', () => {
+  const plan = { '2027-01-22': 'DR', '2027-01-12': 'OR', '2027-01-15': 'OR' } as const;
+  assert.equal(nextDuty(plan, today), '2027-01-15');
+  assert.equal(nextDuty({ '2027-01-13': 'OR' }, today), '2027-01-13');
+  assert.equal(nextDuty({ '2027-01-12': 'OR' }, today), undefined);
+});
+
+test('the big line says where and when', () => {
+  assert.equal(headline('OR', '2027-01-13', today), 'Operating Room today.');
+  assert.equal(headline('OR', '2027-01-14', today), 'Operating Room tomorrow.');
+  assert.equal(headline('OR', '2027-01-15', today), 'Operating Room on Friday.');
+  assert.equal(headline('DR', '2027-01-19', today), 'Delivery Room on Tuesday.');
+  assert.equal(headline('DR', '2027-01-20', today), 'Delivery Room on January 20.');
+});
+
+test('a duty lists only what is still open there', () => {
+  const item = (id: string, done: number, required = 3) => ({ id, name: id, done, required });
+  assert.deepEqual(needs('OR', [item('ms-or-minor', 0), item('prc-or-major', 1), item('prc-or-circulating', 3), item('prc-dr-handled', 0)]),
+    [{ id: 'prc-or-major', name: 'prc-or-major', n: 2 }, { id: 'ms-or-minor', name: 'ms-or-minor', n: 3 }]);
+});
+
+test('only changed days are saved', () => {
+  assert.deepEqual(changes({ a: 'OR', b: 'OR', c: 'DR' }, { a: 'OR', b: 'DR', d: 'CHN' }), { set: [{ day: 'b', area: 'DR' }, { day: 'd', area: 'CHN' }], drop: ['c'] });
+});
