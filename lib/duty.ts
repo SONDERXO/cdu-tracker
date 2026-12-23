@@ -10,8 +10,16 @@ export const AREAS = {
   RES: { name: 'Research day', course: 'Research', code: 'RESEARCH', bring: 'Go with your group.', ids: ['research'] },
 };
 export type Area = keyof typeof AREAS;
-/** Days such as "2027-01-15", each with its area. */
-export type Plan = Record<string, Area>;
+export const SHIFTS = ['Morning', 'Afternoon', 'Night'] as const;
+export type Shift = (typeof SHIFTS)[number];
+/** `shift` is null when the student did not say. */
+export type Duty = { area: Area; shift: Shift | null };
+/** Days such as "2027-01-15", each with its duty. */
+export type Plan = Record<string, Duty>;
+
+export const same = (a?: Duty, b?: Duty) => a?.area === b?.area && a?.shift === b?.shift;
+/** "Operating Room, night shift" */
+export const withShift = (text: string, shift: Shift | null) => (shift ? `${text}, ${shift.toLowerCase()}\u00a0shift` : text);
 
 // A calendar day has no time zone. Reading and writing it as UTC keeps it the same day everywhere.
 export const words = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...how }).format(Date.parse(day));
@@ -36,8 +44,8 @@ export function shift(ym: string, by: number) {
 
 export const nextDuty = (plan: Plan, today: string) => Object.keys(plan).filter((d) => d >= today).sort()[0];
 
-/** Duty today and tomorrow, for the Today screen. Two days in the same place show once. */
-export const soon = (plan: Plan, today: string) => [today, plus(today, 1)].filter((day, i) => plan[day] && !(i && plan[day] === plan[today]));
+/** Duty today and tomorrow, for the Today screen. Two days in the same place and shift show once. */
+export const soon = (plan: Plan, today: string) => [today, plus(today, 1)].filter((day, i) => plan[day] && !(i && same(plan[day], plan[today])));
 
 /** "Operating Room on Friday" */
 export function headline(area: Area, day: string, today: string) {
@@ -54,13 +62,13 @@ export const needs = (area: Area, board: { id: string; name: string; done: numbe
 const USUAL = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
 /** The five choices on top of the log form. After a duty, also the morning after, they start with what is still open there. `items` must be loggable. */
 export function quick(items: { id: string; name: string; done: number; required: number }[], plan: Plan, today: string) {
-  const area = plan[today] ?? plan[plus(today, -1)];
+  const area = (plan[today] ?? plan[plus(today, -1)])?.area;
   const open = area ? needs(area, items).map((r) => r.id) : [];
   return { ids: [...new Set([...open, ...USUAL])].slice(0, USUAL.length), area: open.length ? area : undefined };
 }
 
 /** What to save after planning. */
 export const changes = (old: Plan, now: Plan) => ({
-  set: Object.entries(now).filter(([day, area]) => old[day] !== area).map(([day, area]) => ({ day, area })),
+  set: Object.entries(now).filter(([day, duty]) => !same(old[day], duty)).map(([day, duty]) => ({ day, ...duty })),
   drop: Object.keys(old).filter((day) => !now[day]),
 });

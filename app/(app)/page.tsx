@@ -5,7 +5,7 @@ import { SignTask } from '@/components/tasks';
 import tasksCss from '@/components/tasks.module.css';
 import { getBoard, getDuties, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
-import { AREAS, headline, needs, plus, soon } from '@/lib/duty';
+import { AREAS, headline, needs, plus, soon, withShift } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
 import { caughtUp, greeting } from '@/lib/voice';
 import css from './today.module.css';
@@ -31,12 +31,12 @@ export default async function Today() {
       <div className={css.list}>
         {toSign.map((t) => <SignTask key={t.id} task={t} now={now} quiet={t.id !== open[0]?.id} link />)}
         {soon(plan, today).map((day) => {
-          const area = plan[day], need = needs(area, board), more = need.length - 3;
+          const { area, shift } = plan[day], need = needs(area, board), more = need.length - 3;
           return (
             <section key={day} className={`tile ${tasksCss.signed}`}>
               <span className={tasksCss.tick}><Icon name="duty" size={26} /></span>
               <div>
-                <h2>{headline(area, day, today)}</h2>
+                <h2>{withShift(headline(area, day, today), shift)}</h2>
                 {need.length > 0 && <p>Still needed: {need.slice(0, 3).map((r) => `${r.name}\u00a0(${r.n})`).join(', ')}{more > 0 && ` and ${more}\u00a0more`}.</p>}
                 <p>{AREAS[area].bring}</p>
               </div>

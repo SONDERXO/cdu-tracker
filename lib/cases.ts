@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { upcoming } from './due.ts';
-import type { Area, Plan } from './duty.ts';
+import type { Duty, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
 import { dayOf } from './time.ts';
@@ -74,7 +74,7 @@ export const getTicks = async (requirement: string) =>
   need<{ item: string }[]>(await (await connect()).from('checklist_ticks').select('item').eq('requirement_id', requirement)).map((t) => t.item);
 
 export const getDuties = async (): Promise<Plan> =>
-  Object.fromEntries(need<{ day: string; area: Area }[]>(await (await connect()).from('duties').select('day, area').order('day')).map((d) => [d.day, d.area]));
+  Object.fromEntries(need<({ day: string } & Duty)[]>(await (await connect()).from('duties').select('day, area, shift').order('day')).map(({ day, ...duty }) => [day, duty]));
 
 /** The due dates the student set, by requirement id. */
 export const getDue = cache(async (): Promise<Record<string, string>> =>

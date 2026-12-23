@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getBoard, getFields, getStudent, type Color } from '@/lib/cases';
-import type { Area } from '@/lib/duty';
+import type { Duty } from '@/lib/duty';
 import { needsSignature } from '@/lib/progress';
 import { connect } from '@/lib/supabase';
 import { instant } from '@/lib/time';
@@ -115,9 +115,9 @@ export async function setDue(requirement_id: string, day: string): Promise<strin
 }
 
 /** Saving twice is harmless, so a student can press Save again when half of it failed. */
-export async function saveDuties(set: { day: string; area: Area }[], drop: string[]): Promise<string | null> {
+export async function saveDuties(set: ({ day: string } & Duty)[], drop: string[]): Promise<string | null> {
   const duties = async () => (await connect()).from('duties');
-  const saved = set.length ? await (await duties()).upsert(set.map(({ day, area }) => ({ day, area })), { onConflict: 'student_id,day' }) : null;
+  const saved = set.length ? await (await duties()).upsert(set.map(({ day, area, shift }) => ({ day, area, shift })), { onConflict: 'student_id,day' }) : null;
   if (saved?.error || !drop.length) return finish(saved?.error ?? null);
   return finish((await (await duties()).delete().in('day', drop)).error);
 }
