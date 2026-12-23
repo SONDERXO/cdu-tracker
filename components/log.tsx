@@ -61,7 +61,7 @@ export function CaseForm({ items, fields, now, last, top = [], start, entry }: P
           {mine.filter((f) => !folded(f.key)).map((f) => <Row key={f.key} field={f} value={first(f)} before={last[f.key]} />)}
           {(more.length > 0 || delivery) && (
             <details className={css.more} open={!!entry}>
-              <summary><Icon name="plus" size={18} weight={2.8} />{delivery ? 'Already signed, or more details' : 'Add more details'}</summary>
+              <summary><Icon name="plus" size={18} weight={2.8} /><Icon name="minus" size={18} weight={2.8} />{delivery ? 'Already signed, or more details' : 'Add more details'}</summary>
               {delivery && (
                 <>
                   <label className={css.row}><span>Day it was signed</span><input type="date" name="signedDay" max={dayOf(time)} value={signed} onChange={(e) => setSigned(e.target.value)} /></label>
