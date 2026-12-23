@@ -1,4 +1,4 @@
-# Case Tracker
+# CDU Case Tracker
 
 A website where CDU nursing students log hospital cases and teachers verify them. Next.js (App Router) with plain CSS. Supabase holds the database and the accounts. Vercel comes in a later build step.
 
