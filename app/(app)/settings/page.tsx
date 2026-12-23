@@ -25,7 +25,7 @@ export default async function Settings() {
           <form action={signOut}><button className="btn outline">Sign out</button></form>
         </section>
         <section className={`tile ${css.pad} ${css.excel}`}>
-          <div><h2>Your Excel tracker</h2><p>Copy the cases you already have in&nbsp;it.</p></div>
+          <div><h2>Your Excel tracker</h2><p>Copy your cases from the UPSILON case&nbsp;tracker.</p></div>
           <Link href="/settings/excel" className="btn outline">Bring in my Excel file</Link>
         </section>
       </div>

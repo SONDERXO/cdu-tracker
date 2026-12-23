@@ -14,12 +14,14 @@ import css from './excel.module.css';
 type Item = { id: string; name: string; track: string; required: number; entries: string[] };
 type Line = { key: string; item: Item; add: number; text: string; sure: boolean };
 
+/** The file students know, by its exact title. */
+const FILE = "UPSILON 3rd Gen, Class 2027 (Case Tracker- Student's Copy)";
 const SAFE = [
-  ['Use your own phone or laptop', 'Not a shared computer. The file has the names of your whole class in\u00a0it.'],
-  ['Download a copy', 'In Google Sheets: File, Download, Microsoft Excel. In Excel: File, Save a Copy. The class file itself stays as it\u00a0is.'],
-  ['Choose the copy here', 'It is read on your device and never uploaded. Only your own counts are\u00a0saved.'],
-  ['Check that it is your row', 'You see the name and every count before anything is\u00a0saved.'],
-  ['Delete the copy after', 'Empty the trash too, and do not send the file to\u00a0anyone.'],
+  ['Use your own phone or laptop', 'The file has your classmates’ names in\u00a0it.'],
+  ['Download the file', 'In Google Sheets: File, Download, Microsoft Excel\u00a0(.xlsx).'],
+  ['Choose it here', 'It stays on your device. Only your counts are\u00a0saved.'],
+  ['Check your name and counts', 'Untick what is\u00a0wrong.'],
+  ['Delete the file', 'Do not send it to\u00a0anyone.'],
 ];
 
 /** Copies one row of the College's Excel tracker. The file and its names never leave the browser: only counts go to `importCases`. */
@@ -44,7 +46,7 @@ export function ExcelImport({ me, items }: { me: string; items: Item[] }) {
       const all = file.size < 20_000_000 ? readRows(await readSheets(await file.arrayBuffer())) : [], mine = findRows(all, me);
       setRows(all);
       setRow(mine.length === 1 ? mine[0] : null);
-      if (!all.length) setProblem('No students in this file. Pick the class tracker, with a row for each student.');
+      if (!all.length) setProblem('No students in this file. Pick the UPSILON case tracker.');
     } catch {
       setProblem('This file did not open. Pick one that ends in .xlsx and has no password.');
     }
@@ -62,10 +64,10 @@ export function ExcelImport({ me, items }: { me: string; items: Item[] }) {
   if (step === 'choose') return (
     <div ref={box}>
       <h1>Bring in your Excel&nbsp;file.</h1>
-      <p className="lead">Copy what you already have, so you do not type it all&nbsp;again.</p>
+      <p className="lead">Copy your cases from <strong>{FILE}</strong>.</p>
       <div className={cases.prc}>
         <section className={`${cases.next} ${cases.now} ${css.tall}`}>
-          <div><h2>Choose your&nbsp;file</h2><p>The class tracker, ending in&nbsp;.xlsx. Read the steps&nbsp;first.</p></div>
+          <div><h2>Choose your&nbsp;file</h2><p>The .xlsx you&nbsp;downloaded.</p></div>
           <div>
             <label className={`btn white ${css.file}`}>
               <input type="file" className="hidden" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={reading} onChange={choose} />
@@ -75,7 +77,7 @@ export function ExcelImport({ me, items }: { me: string; items: Item[] }) {
           </div>
         </section>
         <section>
-          <h2>How to do it&nbsp;safely</h2>
+          <h2>Do it&nbsp;safely</h2>
           <ol className={css.steps}>{SAFE.map(([title, text]) => <li key={title}><strong>{title}</strong><p>{text}</p></li>)}</ol>
         </section>
       </div>
@@ -109,7 +111,7 @@ export function ExcelImport({ me, items }: { me: string; items: Item[] }) {
           : <button type="button" className="btn outline" onClick={() => { setRows([]); pick(null); setAdded(null); }}>Choose a file</button>}
         <Problem text={error} />
       </div>
-      <p className={css.note}>Now delete the Excel copy from your downloads, and empty the&nbsp;trash.</p>
+      <p className={css.note}>Now delete the Excel file from your&nbsp;downloads.</p>
     </div>
   );
 
