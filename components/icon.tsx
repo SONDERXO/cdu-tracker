@@ -5,6 +5,8 @@ const PATHS = {
   settings: <><path d="M4 7h8M18 7h2M4 17h2M12 17h8" /><circle cx="15" cy="7" r="2.6" /><circle cx="9" cy="17" r="2.6" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  back: <path d="M15 6l-6 6 6 6" />,
+  pen: <><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z" /><path d="M13.5 7l3.5 3.5" /></>,
 };
 export type IconName = keyof typeof PATHS;
 

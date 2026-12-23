@@ -1,6 +1,6 @@
 begin;
 \ir setup.psql
-select plan(28);
+select plan(30);
 create temp table e (name text primary key, id uuid);
 grant all on e to authenticated;
 
@@ -16,15 +16,16 @@ select throws_ok($$ insert into public.entry_credits (entry_id, student_id, requ
 update public.entries set status = 'submitted' where id = (select id from e where name = 'draft');
 select is((select status from public.entries where id = (select id from e where name = 'draft')), 'submitted', 'a draft can be sent');
 select throws_ok($$ update public.entries set status = 'draft' $$, 'An entry that was sent cannot become a draft again.', 'a sent entry stays on record');
-delete from public.entries;
-select is((select count(*) from public.entries), 1::bigint, 'a sent entry cannot be deleted');
+insert into e select 'mistake', tests.log('ana', 'prc-dr-handled');
 select tests.log('ana', 'prc-dr-handled', 'draft');
-delete from public.entries;
-select is((select count(*) from public.entries), 1::bigint, 'a draft can be deleted');
+delete from public.entries where id <> (select id from e where name = 'draft');
+select is((select count(*) from public.entries), 1::bigint, 'a draft can be deleted, and so can a case logged by mistake');
 
 -- What an entry may hold.
 select throws_ok($$ select tests.log('ana', 'prc-dr-handled', 'draft', '{"motherName": "Example"}') $$, 'This requirement has no field called motherName.', 'unknown fields are refused, so names and addresses have no place');
 select throws_ok($$ select tests.log('ana', 'prc-dr-handled', 'draft', '{"motherInitials": "Example Person"}') $$, 'Use initials only, such as M.S.', 'a full name is refused');
+select throws_ok($$ select tests.log('ana', 'prc-dr-cord-care', 'draft', '{"babySexAndLastNameInitial": "Baby Boy Example"}') $$, 'Write only the baby''s sex and last initial, such as Baby Boy A.', 'so is the last name of a baby');
+select lives_ok($$ select tests.log('ana', 'prc-dr-cord-care', 'draft', '{"babySexAndLastNameInitial": "Baby Boy A."}') $$, 'the sex and the last initial of a baby are fine');
 select lives_ok($$ select tests.log('ana', 'prc-dr-handled', 'draft', '{"motherInitials": "M. Ñ.", "agency": "Another hospital"}') $$, 'initials are fine, and so is another hospital');
 select throws_ok($$ select tests.log('ana', 'chn-case-loads', 'draft', '{"caseLoadType": "Anything"}') $$, 'Pick one of the choices for Case load type.', 'a choice must be on the list');
 select throws_ok($$ insert into public.entries (requirement_id, status, occurred_at) values ('ms-or-minor', 'submitted', now()) $$, 'Fill in: Operation performed.', 'a sent entry needs its required fields');
@@ -62,6 +63,14 @@ select tests.review('reyes', (select id from e where name = 'case'));
 select tests.be('ana');
 update public.entries set status = 'verified', signed_at = now() where id = (select id from e where name = 'case');
 select is((select status from public.entries where id = (select id from e where name = 'case')), 'submitted', 'editing a verified entry sends it back to the teacher');
+
+-- Once a teacher has looked at a case, it stays.
+insert into e select 'seen', tests.log('ana', 'prc-or-major');
+select tests.review('reyes', (select id from e where name = 'seen'), 'returned', 'Check the date.');
+select tests.be('ana');
+update public.entries set status = 'submitted' where id = (select id from e where name = 'seen');
+delete from public.entries where id = (select id from e where name = 'seen');
+select is((select count(*) from public.entries where id = (select id from e where name = 'seen')), 1::bigint, 'a case a teacher has looked at cannot be deleted');
 
 select * from finish();
 rollback;

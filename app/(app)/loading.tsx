@@ -3,7 +3,7 @@ import css from './today.module.css';
 export default function Loading() {
   return (
     <div className={css.wait}>
-      <p role="status" className="hidden">Loading your tasks</p>
+      <p role="status" className="hidden">Loading</p>
       <span className={css.title} />
       <span className={css.line} />
       <div className={css.list}>

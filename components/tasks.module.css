@@ -13,11 +13,15 @@
 .focus .act { grid-area: act; align-self: end; }
 .focus .act :global(.btn) { min-height: 54px; }
 
+.quiet { background: var(--mist); color: var(--ink); }
+.quiet :focus-visible { outline-color: var(--ink); }
+.quiet .say p { color: var(--grey); }
+.quiet .time strong { font-size: 76px; }
+.quiet .track { background: var(--pale); }
+.quiet .track span { background: var(--blue); }
+
 .small { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-6); }
 .small p, .signed p { margin-top: var(--space-2); color: var(--grey); }
-.fix { display: grid; gap: var(--space-4); justify-items: start; }
-.fix input { width: 210px; min-height: 48px; padding: 0 var(--space-4); border: 2px solid var(--field); border-radius: var(--round-s); background: var(--white); accent-color: var(--blue); }
-.fix input[aria-invalid='true'] { border-color: var(--ink); }
 
 .signed { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-6); }
 .signed p { margin-top: var(--space-1); }

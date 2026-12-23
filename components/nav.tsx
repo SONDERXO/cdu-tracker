@@ -9,12 +9,12 @@ import css from './nav.module.css';
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: '/', label: 'Today', icon: 'today' },
   { href: '/cases', label: 'Cases', icon: 'cases' },
-  { href: '/duty', label: 'Duty', icon: 'duty' },
 ];
 
 export function Nav({ badge }: { badge: ReactNode }) {
   const path = usePathname();
-  const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined);
+  // One case lives at /case/…, and belongs to Cases.
+  const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href.replace('/cases', '/case'))) ? 'page' : undefined);
   return (
     <header className={css.side}>
       <div className={css.top}>

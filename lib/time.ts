@@ -36,13 +36,18 @@ export function clock(t: number, now: number) {
   return `${hour}:${minute} ${word === 'tonight' && half === 'pm' ? '' : half + ' '}${word}`;
 }
 
-/** "Friday, January 22" from "2027-01-22". */
-export const longDate = (day: string) =>
-  new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${day}T00:00Z`));
-
-/** What is wrong with a date a student sent, or null when it is fine. */
-export function dateProblem(day: unknown, now: number) {
-  const real = new Date(`${day}T00:00Z`);
-  if (typeof day !== 'string' || Number.isNaN(+real) || real.toISOString().slice(0, 10) !== day) return 'Pick a date.';
-  return day > dayOf(now) ? 'That date is in the future. Pick the day it happened.' : null;
+/** The moment a student means by a day and a time in the Philippines, or null when it is not real. */
+export function instant(day: unknown, time: unknown = '00:00') {
+  const t = Date.parse(`${day}T${time}:00+08:00`);
+  // Some systems read February 31 as March 3, so the day must come back the same.
+  return Number.isNaN(t) || dayOf(t) !== day || timeOf(t) !== time ? null : new Date(t).toISOString();
 }
+
+/** "22:30", for a time field. */
+export const timeOf = (t: number) => `${String(parts(t).hour24).padStart(2, '0')}:${parts(t).minute}`;
+
+/** "Jan 12". */
+export const shortDate = (t: number) => new Intl.DateTimeFormat('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' }).format(t);
+
+/** "Jan 12, 10:30 pm". */
+export const moment = (t: number) => `${shortDate(t)}, ${parts(t).hour}:${parts(t).minute} ${parts(t).half}`;

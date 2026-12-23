@@ -132,6 +132,9 @@ begin
   if exists (select 1 from jsonb_each_text(e.fields) f where f.key like '%Initials' and f.value !~ '^([[:alpha:]][. -]*){0,5}$') then
     raise exception 'Use initials only, such as M.S.';
   end if;
+  if coalesce(e.fields ->> 'babySexAndLastNameInitial', '') !~* '^ *(baby)? *(boy|girl)? *([[:alpha:]][.]?)? *$' then
+    raise exception 'Write only the baby''s sex and last initial, such as Baby Boy A.';
+  end if;
   select d.label into bad from jsonb_each_text(e.fields) f join public.field_definitions d on d.key = f.key
     where d.type = 'select' and f.value <> '' and not d.options ? f.value limit 1;
   if bad is not null then raise exception 'Pick one of the choices for %.', bad; end if;

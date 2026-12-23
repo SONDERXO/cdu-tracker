@@ -1,13 +1,18 @@
 # Case Tracker
 
-A website where CDU nursing students log hospital cases and teachers verify them. Next.js (App Router) with plain CSS. Supabase holds the database; the site does not use it yet. Vercel comes in a later build step.
+A website where CDU nursing students log hospital cases and teachers verify them. Next.js (App Router) with plain CSS. Supabase holds the database and the accounts. Vercel comes in a later build step.
+
+Only the student side is built. Teacher and admin screens are paused, so a logged case counts at once (`countDone` in `lib/progress.ts`). When teachers join, count only `verified` there. Duty, colors and email reminders are approved but not built.
 
 - Read `DESIGN.md` before you change anything people see.
-- `npm run dev` starts the site. `npm test` checks the logic. `npm run build` must pass before a step is done.
-- The database needs Docker Desktop. `npx supabase db start` starts it, `npx supabase db reset` rebuilds it from `supabase/migrations`, `npm run test:db` checks its rules.
+- Start the site: `npx supabase start`, then `npm run dev`. The first time, put `SUPABASE_URL` and `SUPABASE_KEY` (the API URL and the publishable key from `npx supabase status`) in `.env.local`.
+- The login page has two practice students in development, from `supabase/seed.sql`. All their data is invented.
+- `npm test` checks the logic. `npm run build` must pass before a step is done.
+- The database needs Docker Desktop. `npx supabase db reset` rebuilds it from `supabase/migrations`, `npm run test:db` checks its rules.
 - Never change a migration that is on `main`. Add a new one.
 - A new table needs row level security, its policies and its own grants. Nothing is open by default.
 - All dates and times are Philippine time. Use `lib/time.ts`.
-- `lib/today.ts` holds invented examples until the database exists. `EXAMPLE=empty`, `slow` or `error` shows those states.
-- A server action returns what went wrong in plain words, or null. Once accounts exist, each one must check the signed-in student.
+- `lib/cases.ts` reads the database, `app/actions.ts` changes it. The access rules in the database decide what a student sees and may change.
+- On the hosted project, turn on only Google sign-in. Email sign-up must be off there.
+- A server action returns what went wrong in plain words, or null. Each one must act as the signed-in student, through `connect()`.
 - Patients are initials only. Never put real patient or student data, or the College's PDF files, in this repository.

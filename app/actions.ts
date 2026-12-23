@@ -1,24 +1,104 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { dateProblem } from '@/lib/time';
-import { setDate, setDone } from '@/lib/today';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getBoard, getFields, getStudent } from '@/lib/cases';
+import { needsSignature } from '@/lib/progress';
+import { connect } from '@/lib/supabase';
+import { instant } from '@/lib/time';
 
-// shortcut: anyone who can open the site can call these. Check the signed-in student here in build step 2, before it goes online.
 // Each action returns what went wrong in plain words, or null when it worked.
-const GONE = 'This task is gone. Reload the page.';
+// The database knows who is asking and checks every change, so a student can only touch their own cases.
+const LOST = 'Not saved. Check your connection, then try again.';
+const GONE = 'This case is gone. Reload the page.';
 
-export async function markTask(id: string, done: boolean): Promise<string | null> {
-  if (!setDone(id, done === true)) return GONE;
+/** P0001 is a message the database wrote for students. Anything else is not for them. */
+const words = (error: { code?: string; message: string }) => (error.code === 'P0001' ? error.message : LOST);
+
+function finish(error: { code?: string; message: string } | null, rows?: unknown[] | null) {
+  if (error) return words(error);
+  if (rows && !rows.length) return GONE;
   revalidatePath('/', 'layout');
   return null;
 }
 
-export async function sendDate(id: string, date: string): Promise<string | null> {
-  const problem = dateProblem(date, Date.now());
-  if (problem) return problem;
-  if (!setDone(id, true)) return GONE;
-  setDate(date);
-  revalidatePath('/', 'layout');
-  return null;
+export async function signIn(): Promise<string | null> {
+  const origin = (await headers()).get('origin');
+  const { data, error } = await (await connect()).auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { hd: 'cdu.edu.ph', prompt: 'select_account' } },
+  });
+  if (error || !data.url) return 'Google did not answer. Try again.';
+  redirect(data.url);
+}
+
+/** The practice students of supabase/seed.sql. They exist on this computer only. */
+export async function practice(email: string): Promise<string | null> {
+  if (process.env.NODE_ENV !== 'development') return 'Sign in with Google.';
+  const { error } = await (await connect()).auth.signInWithPassword({ email, password: 'practice' });
+  if (error) return 'The practice student is missing. Run: npx supabase db reset';
+  redirect('/');
+}
+
+export async function signOut() {
+  await (await connect()).auth.signOut({ scope: 'local' });
+  redirect('/login');
+}
+
+export async function chooseSection(section: string): Promise<string | null> {
+  const { error } = await (await connect()).rpc('choose_section', { section });
+  return finish(error);
+}
+
+/** Saves a new case, or changes the one with this id. */
+export async function saveCase(id: string | null, requirement: string, form: FormData): Promise<string | null> {
+  const [student, board, fields] = await Promise.all([getStudent(), getBoard(), getFields()]);
+  const item = board.find((r) => r.id === requirement);
+  const old = id ? item?.entries.find((e) => e.id === id && e.student_id === student.id) : undefined;
+  if (!item || (id && !old)) return GONE;
+
+  const text = (key: string) => String(form.get(key) ?? '').trim();
+  const kept: Record<string, string> = {};
+  for (const key of item.guidebook_fields) {
+    const typed = text(key) === 'Others' ? text(`${key}-other`) : text(key);
+    if (typed) kept[key] = typed;
+  }
+
+  let occurred_at: string | null = null, signed_at: string | null = null;
+  if (item.date_field) {
+    const timed = fields.find((f) => f.key === item.date_field)?.type === 'datetime';
+    occurred_at = instant(text('day'), timed ? text('time') : undefined);
+    if (!occurred_at) return timed ? 'Pick the date and the time.' : 'Pick a date.';
+  }
+  if (needsSignature(item) && (text('signedDay') || text('signedTime'))) {
+    signed_at = instant(text('signedDay'), text('signedTime'));
+    if (!signed_at) return 'Pick the date and the time of the signature.';
+    if (signed_at < occurred_at!) return 'The signature is before the delivery. Check both times.';
+  }
+
+  // A case load grows over weeks. It stays a draft until its four dates are in.
+  const missing = item.unit === 'caseLoad' && item.guidebook_fields.some((k) => k.endsWith('Date') && !kept[k]);
+  const status = missing && (!old || old.status === 'draft') ? 'draft' : 'submitted';
+  const row = { status, occurred_at, signed_at, fields: kept };
+  const db = await connect();
+  if (!old) return finish((await db.from('entries').insert({ requirement_id: item.id, ...row })).error);
+  const { data, error } = await db.from('entries').update(row).eq('id', old.id).select('id');
+  return finish(error, data);
+}
+
+export async function markSigned(id: string, signed: boolean): Promise<string | null> {
+  const { data, error } = await (await connect()).from('entries').update({ signed_at: signed === true ? new Date().toISOString() : null }).eq('id', id).select('id');
+  return finish(error, data);
+}
+
+export async function deleteCase(id: string): Promise<string | null> {
+  const { data, error } = await (await connect()).from('entries').delete().eq('id', id).select('id');
+  return finish(error, data);
+}
+
+export async function tickTopic(requirement_id: string, item: string, on: boolean): Promise<string | null> {
+  const ticks = (await connect()).from('checklist_ticks');
+  const { error } = on ? await ticks.insert({ requirement_id, item }) : await ticks.delete().eq('requirement_id', requirement_id).eq('item', item);
+  return finish(error?.code === '23505' ? null : error); // already ticked on another device
 }
