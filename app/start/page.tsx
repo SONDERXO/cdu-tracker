@@ -14,7 +14,7 @@ export default async function Start() {
   const others = empty.filter((r) => !items.includes(r)).map(({ id, name, required, done }) => ({ id, name, required, done }));
   return (
     <div className={css.page} data-color={color} data-dark={dark}>
-      <Tour first={first} again={toured} fresh={board.every((r) => !r.entries.length)} items={items} others={others} fields={fields} now={Date.now()} />
+      <Tour first={first} again={toured} fresh={board.every((r) => !r.entries.length)} color={color} dark={dark} items={items} others={others} fields={fields} now={Date.now()} />
     </div>
   );
 }

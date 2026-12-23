@@ -11,7 +11,7 @@
 .modes { display: flex; gap: var(--space-1); min-width: 0; margin: 28px 0 0; padding: var(--space-1); border: 0; border-radius: var(--round-full); background: var(--pale); }
 .modes label { position: relative; display: grid; flex: 1; place-items: center; min-height: var(--tap); border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; cursor: pointer; }
 .modes label:has(:checked) { background: var(--raised); box-shadow: var(--shadow); }
-.pad > p { margin-top: var(--space-4); }
+.modes + p[role='alert'] { margin-top: var(--space-4); }
 .facts { margin: 14px 0 0; }
 .facts div { padding: 14px 0; border-top: 1px solid var(--pale); }
 .facts div:first-child { border-top: 0; }

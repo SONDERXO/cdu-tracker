@@ -4,7 +4,7 @@ import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { endTour } from '@/app/actions';
 import list from '@/app/(app)/today.module.css';
-import type { Field, Item, Todo } from '@/lib/cases';
+import type { Color, Field, Item, Todo } from '@/lib/cases';
 import { closeBy } from '@/lib/due';
 import { AREAS, needs, quick, type Area, type Need, type Plan } from '@/lib/duty';
 import { countDone, type Entry } from '@/lib/progress';
@@ -14,7 +14,9 @@ import { Actions, type Saves } from './actions';
 import { DutyPlan } from './duty';
 import { Front } from './front';
 import { useNow, useSave } from './hooks';
+import { Stallion } from './icon';
 import { CaseForm } from './log';
+import { LookPicker } from './look';
 import { Nav } from './nav';
 import { PrcBoard } from './prc';
 import { Problem, SignTask } from './tasks';
@@ -27,18 +29,18 @@ const HOUR = 3_600_000;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** `again` is true for a student who has seen the tour, `fresh` when their own tracker is still empty. `items` are the cases to practice with, `others` the rest of what is needed, all without progress. */
-type Props = { first: string; again: boolean; fresh: boolean; items: Item[]; others: { id: string; name: string; required: number; done: number }[]; fields: Field[]; now: number };
+type Props = { first: string; again: boolean; fresh: boolean; color: Color; dark: boolean; items: Item[]; others: { id: string; name: string; required: number; done: number }[]; fields: Field[]; now: number };
 
-/** The first visit: a welcome, the site itself with practice cases, and a choice of how to start. */
-export function Tour({ first, again, fresh, ...practice }: Props) {
-  const [part, setPart] = useState<'hello' | 'try' | 'end'>('hello');
-  /** The blue page closes into the menu, and opens again at the end. */
+/** The first visit: a welcome, the site itself with practice cases, a color, and a choice of how to start. */
+export function Tour({ first, again, fresh, color, dark, ...practice }: Props) {
+  const [part, setPart] = useState<'hello' | 'try' | 'look' | 'end'>('hello');
+  /** The blue page closes into the menu, and opens again at the end: halfway for the color, then all the way. */
   const show = (next: typeof part) => {
-    const change = () => { flushSync(() => setPart(next)); document.getElementById('main')!.focus({ preventScroll: true }); };
+    const change = () => { flushSync(() => setPart(next)); window.scrollTo(0, 0); document.getElementById('main')!.focus({ preventScroll: true }); };
     if (calm() || !document.startViewTransition) change(); else document.startViewTransition(change);
   };
 
-  if (part === 'try') return <Practice {...practice} onEnd={() => show('end')} />;
+  if (part === 'try') return <Practice {...practice} onEnd={() => show(again ? 'end' : 'look')} />; // who comes back has seen the colors on Settings
   if (part === 'hello') return (
     <Front>
       <h1 className={front.huge}>{again ? 'How it works.' : `You’re in, ${first}.`}</h1>
@@ -48,6 +50,18 @@ export function Tour({ first, again, fresh, ...practice }: Props) {
         <Leave className="btn ghost">Skip</Leave>
       </div>
     </Front>
+  );
+  // Not practice: this one is saved.
+  if (part === 'look') return (
+    <div className={css.look}>
+      <div className={front.front}><Stallion className={front.giant} /><p className={front.name}>Case Tracker</p></div>
+      <main id="main" tabIndex={-1}>
+        <h1>Make it&nbsp;yours.</h1>
+        <p className="lead">Pick a color, and light or dark. Your choice is saved, and you can change it later in&nbsp;Settings.</p>
+        <LookPicker color={color} dark={dark} />
+        <button type="button" className={`btn solid ${front.go}`} onClick={() => show('end')}>Next</button>
+      </main>
+    </div>
   );
   return (
     <Front>
@@ -80,7 +94,7 @@ const PLACES: Record<Press, string> = {
 };
 
 /** The real screens. What the student does stays in this component, and is gone when the tour ends. */
-function Practice({ items, others, fields, now, onEnd }: Omit<Props, 'first' | 'again' | 'fresh'> & { onEnd: () => void }) {
+function Practice({ items, others, fields, now, onEnd }: Omit<Props, 'first' | 'again' | 'fresh' | 'color' | 'dark'> & { onEnd: () => void }) {
   const time = useNow(now), today = dayOf(time);
   const [at, setAt] = useState('/cases');
   const [kind, setKind] = useState<string>(); // the case that a "Log it" block asked for

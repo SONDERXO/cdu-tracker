@@ -16,17 +16,37 @@
 .tour li button[data-press] { border-radius: var(--round-s); }
 @keyframes beat { from { box-shadow: 0 0 0 0 var(--band); } 80%, to { box-shadow: 0 0 0 22px transparent; } }
 
-/* The blue page closes into the menu, and opens again at the end. The stallion goes along. The panel stays blue, and its words change at their own size. */
-.page > :not(.tour), .tour > header { view-transition-name: panel; }
-.page > :not(.tour) > svg, .tour > header > svg { view-transition-name: stallion; }
+/* The color step: the blue page is only half open. The other half is the page itself, so light and dark show too. */
+.look { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); align-items: center; min-height: var(--screen); }
+.look > :first-child { align-self: stretch; }
+.look > main { padding: var(--space-6) var(--space-8) var(--space-6) var(--space-7); }
+.look section { margin-top: var(--space-6); }
+.look main > button { margin-top: var(--space-5); }
+
+/* The blue page closes into the menu, and opens again at the end. The stallion goes along. It is inside the panel, so the panel cuts it off. The panel stays blue, and the old words are gone before the new ones come. */
+.page > :not(.tour, .look), .tour > header, .look > :first-child { view-transition-name: panel; view-transition-group: contain; }
+.page > :not(.tour, .look) > svg, .tour > header > svg, .look > :first-child > svg { view-transition-name: stallion; }
+:root:has(.page)::view-transition { background: var(--page); }
 :root:has(.page)::view-transition-group(*) { animation-duration: 550ms; animation-timing-function: var(--ease); }
 :root:has(.page)::view-transition-group(panel) { border-radius: calc(var(--round-xl) * var(--zoom)); background: var(--blue); overflow: clip; }
 :root:has(.page)::view-transition-old(panel), :root:has(.page)::view-transition-new(panel) { height: 100%; object-fit: none; object-position: left top; overflow: clip; }
-:root:has(.page)::view-transition-old(panel) { animation-duration: 150ms; }
-:root:has(.page)::view-transition-new(panel) { animation-delay: 150ms; animation-duration: 300ms; }
+:root:has(.page)::view-transition-old(*) { animation-duration: 150ms; }
+:root:has(.page)::view-transition-new(*) { animation-delay: 150ms; animation-duration: 300ms; }
+:root:has(.page)::view-transition-old(stallion), :root:has(.page)::view-transition-new(stallion) { animation-delay: 0s; animation-duration: 550ms; }
 
-@media (max-width: 900px) { .tour > header > :first-child > :first-child > svg { view-transition-name: stallion; } } /* there it becomes the small one beside the name */
+@media (max-width: 900px) {
+  .tour > header > :first-child > :first-child > svg { view-transition-name: stallion; } /* there it becomes the small one beside the name */
+  /* The blue takes the height that is left, and the stallion fits in it. */
+  .look { grid-template: minmax(84px, 1fr) auto / minmax(0, 1fr); }
+  .look > :first-child { min-height: 0; }
+  .look > :first-child > svg { display: block; left: auto; right: var(--space-4); bottom: -4%; width: auto; height: 96%; max-height: 344px; }
+  .look > main { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .look section { margin-top: var(--space-5); }
+  .look main > button { margin-top: var(--space-4); }
+}
+@media (max-width: 900px) and (max-height: 760px) { .look h2 { display: none; } .look h2 + * { margin-top: 0; } } /* so "Next" shows without scrolling */
 @media (max-width: 640px) {
   .steps { flex: 1 1 100%; justify-content: flex-start; max-width: none; }
   .steps button { margin-left: auto; }
+  .look main > button { max-width: none; }
 }
