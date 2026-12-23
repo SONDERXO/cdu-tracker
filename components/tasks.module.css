@@ -23,20 +23,17 @@
 .small { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-6); }
 .small p, .signed p { margin-top: var(--space-2); color: var(--grey); }
 
-.signed { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); padding: var(--space-6); }
+.signed { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-6); }
 .signed p { margin-top: var(--space-1); }
-.stamp { display: inline-grid; justify-items: center; padding: 9px 16px 10px; border: 3px solid currentColor; border-radius: 12px; outline: 1px solid currentColor; outline-offset: -8px; color: var(--blue); font-size: var(--text-s); font-weight: 600; line-height: 1.2; white-space: nowrap; transform: rotate(-6deg); }
-.stamp strong { font-size: 27px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
-.land { animation: land 420ms cubic-bezier(0.3, 0, 0.6, 1) backwards; }
-@keyframes land { from { opacity: 0; transform: rotate(-16deg) scale(2.4); } 60% { opacity: 1; transform: rotate(-6deg) scale(0.93); } }
+.tick { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--round-m); background: var(--blue); color: var(--white); }
 .problem.problem { grid-column: 1 / -1; flex-basis: 100%; margin: 0; color: inherit; font-size: var(--text-m); font-weight: 600; }
 
 @media (max-width: 1100px) { .focus { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); } }
 @media (max-width: 640px) {
   .focus { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'say' 'time' 'act'; gap: 20px; padding: var(--space-5); }
   .track { margin-top: var(--space-4); }
-  .signed { grid-template-columns: minmax(0, 1fr) auto; }
-  .signed > .stamp { grid-column: 1 / -1; justify-self: start; }
+  .signed { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .signed > :global(.btn) { grid-column: 2; justify-self: start; }
   .focus .act > :global(.btn) { flex: 1 1 0; padding: 0 var(--space-2); }
   .small, .signed { padding: var(--space-5); }
 }

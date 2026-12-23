@@ -80,10 +80,10 @@ export const getToday = cache(async () => {
   return {
     first,
     toSign: mine.filter(({ item, e, state }) => state === 'unsigned' || (state === 'logged' && item.date_field === 'deliveryDateTime' && Date.parse(e.signed_at!) > justSigned))
-      .map(({ item, e, state }) => ({ id: e.id, name: item.name.toLowerCase(), due: Date.parse(e.occurred_at!) + 86_400_000, done: state === 'logged', signed: e.signed_at }))
+      .map(({ item, e, state }) => ({ id: e.id, name: item.name.toLowerCase(), due: Date.parse(e.occurred_at!) + 86_400_000, done: state === 'logged' }))
       .sort((a, b) => a.due - b.due),
     toFinish: mine.filter(({ state }) => state === 'draft' || state === 'returned')
       .map(({ item, e }) => ({ id: e.id, name: item.name, kind: e.fields.caseLoadType, comment: e.review_comment })),
   };
 });
-export type SignTask = { id: string; name: string; due: number; done: boolean; signed?: string | null };
+export type SignTask = { id: string; name: string; due: number; done: boolean };

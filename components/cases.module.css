@@ -73,7 +73,6 @@
 .one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--space-4); margin-top: var(--space-7); }
 .one > :only-child { grid-column: 1 / -1; }
 .ok { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-7); min-height: 260px; padding: var(--space-6); border-radius: var(--round-xl); background: var(--blue); color: var(--white); }
-.ok > span { zoom: 1.4; align-self: flex-start; margin: 8px 0 0 4px; color: var(--white); }
 .ok h2 { font-size: var(--title-m); }
 .ok p { margin-top: 10px; }
 .facts { margin: 0; padding: 10px 28px; }

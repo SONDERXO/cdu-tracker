@@ -5,7 +5,7 @@ import { Back } from '@/components/cases';
 import css from '@/components/cases.module.css';
 import { DeleteCase } from '@/components/finish';
 import { Icon } from '@/components/icon';
-import { SignTask, Stamp } from '@/components/tasks';
+import { SignTask } from '@/components/tasks';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
 import { stateOf } from '@/lib/progress';
 import { moment, shortDate } from '@/lib/time';
@@ -30,7 +30,6 @@ export default async function Case({ params }: { params: Promise<{ id: string }>
     ...(entry.signed_at ? [['Signed', moment(Date.parse(entry.signed_at))] as [string, string]] : []),
     ...fields.filter((f) => item.guidebook_fields.includes(f.key)).map((f): [string, string] => [f.label, show(entry.fields[f.key], f.type)]),
   ];
-  const fresh = !!entry.signed_at && Date.now() - Date.parse(entry.signed_at) < 5000;
   return (
     <>
       <Back href={`/cases/${item.id}`}>{item.name}</Back>
@@ -42,7 +41,7 @@ export default async function Case({ params }: { params: Promise<{ id: string }>
       <div className={css.one} style={state === 'unsigned' ? { marginTop: 'var(--space-4)' } : undefined}>
         {state !== 'unsigned' && (
           <section className={css.ok}>
-            {entry.signed_at ? <Stamp at={entry.signed_at} land={fresh} /> : <Icon name={state === 'logged' || state === 'verified' ? 'check' : 'pen'} size={64} weight={2.4} />}
+            <Icon name={state === 'logged' || state === 'verified' ? 'check' : 'pen'} size={64} weight={2.4} />
             <div><h2>{TILE[state][0]}</h2><p>{entry.review_comment ?? TILE[state][1]}</p></div>
           </section>
         )}

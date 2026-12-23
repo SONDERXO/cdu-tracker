@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { markSigned } from '@/app/actions';
 import type * as Cases from '@/lib/cases';
-import { clock, moment, timeLeft } from '@/lib/time';
+import { clock, timeLeft } from '@/lib/time';
 import { confetti } from './confetti';
 import { useFocusOnChange, useNow, useSave } from './hooks';
 import { Icon } from './icon';
@@ -13,22 +13,16 @@ import css from './tasks.module.css';
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const Problem = ({ id, text }: { id?: string; text: string | null }) => (text ? <p id={id} role="alert" className={css.problem}>{text}</p> : null);
 
-/** Ink on paper. It lands only when the signature is new. */
-export const Stamp = ({ at, land }: { at: string; land: boolean }) => (
-  <span aria-hidden="true" className={`${css.stamp} ${land ? css.land : ''}`}><strong>Signed</strong>{moment(Date.parse(at))}</span>
-);
-
 /** A delivery nobody has signed yet. `quiet` is for the second one and further, because only one tile per screen is large and dark. */
 export function SignTask({ task, now, quiet = false, link = false }: { task: Cases.SignTask; now: number; quiet?: boolean; link?: boolean }) {
   const { saving, error, save } = useSave();
   const time = useNow(now);
-  const [old] = useState(task.done); // already signed when the page opened
   const left = timeLeft(task.due, time);
   const box = useFocusOnChange<HTMLElement>(task.done ? 'done' : 'open');
 
   if (task.done) return (
     <section ref={box} className={`tile ${css.signed}`}>
-      {task.signed && <Stamp at={task.signed} land={!old} />}
+      <span className={css.tick}><Icon name="check" size={26} weight={3} /></span>
       <div><h2>{capital(task.name)} signed</h2><p>It counts now.</p></div>
       <button type="button" className="btn outline" disabled={saving} onClick={() => save(() => markSigned(task.id, false))}>{saving ? 'Saving…' : 'Undo'}</button>
       <Problem text={error} />
