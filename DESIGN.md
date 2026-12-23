@@ -64,7 +64,7 @@ Albert Sans everywhere. Weights: 400 for text, 500 and 600 for emphasis, 700 for
 
 ## Motion
 
-`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed, or completes a requirement. It uses the blues, never blocks a click, and is for those moments only. A new signature also lands as an ink stamp (`Stamp` in `components/tasks.tsx`), once. Completing a requirement opens one full blue screen (`components/finished.tsx`), once, with one button to go on. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
+`--quick` (150 ms) for hover and press, `--slow` (600 ms) for the countdown bar, both with `--ease`. Motion shows a change and nothing else, with one exception: confetti (`components/confetti.ts`) falls once when a student marks something as done or signed. It uses the blues, never blocks a click, and is for those two moments only. A new signature also lands as an ink stamp (`Stamp` in `components/tasks.tsx`), once. A choice switches color at once, so its text stays readable. All motion stops when the visitor's device asks for less.
 
 ## Controls and states
 
