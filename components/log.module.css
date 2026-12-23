@@ -1,5 +1,6 @@
 .log { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; margin-top: var(--space-7); }
-.edit { max-width: 640px; margin-top: var(--space-7); }
+.edit { margin-top: var(--space-7); }
+.narrow { max-width: 720px; margin-inline: auto; }
 .opts { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .opts label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 70px; padding: 0 22px; border-radius: var(--round-l); background: var(--mist); font-size: 1.1875rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .opts label:hover { background: var(--pale); }
