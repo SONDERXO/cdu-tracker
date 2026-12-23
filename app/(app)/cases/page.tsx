@@ -2,15 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Switch } from '@/components/cases';
 import css from '@/components/cases.module.css';
-import { getBoard } from '@/lib/cases';
+import { getBoard, getDue } from '@/lib/cases';
+import { dueShort } from '@/lib/due';
 import { left, percent } from '@/lib/progress';
+import { dayOf } from '@/lib/time';
 
 export const metadata: Metadata = { title: 'College requirements' };
 
 const COURSES = [['MCN', 'Maternal and Child'], ['CHN', 'Community Health'], ['MS', 'Medical-Surgical'], ['PSYCH', 'Psychiatric'], ['RESEARCH', 'Research']];
 
 export default async function College({ searchParams }: { searchParams: Promise<{ course?: string }> }) {
-  const [board, { course }] = await Promise.all([getBoard(), searchParams]);
+  const [board, due, { course }] = await Promise.all([getBoard(), getDue(), searchParams]);
+  const today = dayOf(Date.now());
   const all = board.filter((r) => r.track === 'COLLEGE');
   const n = all.filter(left).length;
   const [code, name] = COURSES.find(([c]) => c === course) ?? COURSES[0];
@@ -38,7 +41,7 @@ export default async function College({ searchParams }: { searchParams: Promise<
           {items.map((r) => (
             <li key={r.id}>
               <Link href={`/cases/${r.id}`} className={css.row}>
-                <b>{r.name}</b>
+                <b>{r.name}{due[r.id] && left(r) > 0 && <small>{dueShort(due[r.id], today)}</small>}</b>
                 <span aria-hidden="true" className={css.dots}>{Array.from({ length: r.required }, (_, i) => <i key={i} className={i < r.done ? css.on : undefined} />)}</span>
                 <span>{r.done} of {r.required}</span>
               </Link>

@@ -14,7 +14,7 @@ export type Area = keyof typeof AREAS;
 export type Plan = Record<string, Area>;
 
 // A calendar day has no time zone. Reading and writing it as UTC keeps it the same day everywhere.
-const words = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...how }).format(Date.parse(day));
+export const words = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...how }).format(Date.parse(day));
 /** "Friday, January 15". */
 export const longDay = (day: string) => words(day, { weekday: 'long', month: 'long', day: 'numeric' });
 
