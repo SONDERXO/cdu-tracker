@@ -10,7 +10,7 @@ export function Front({ children }: { children: ReactNode }) {
   return (
     <div className={css.front}>
       <Stallion className={css.giant} />
-      <p className={css.name}>CDU Case Tracker</p>
+      <p className={css.name}>Case Tracker</p>
       <main id="main" tabIndex={-1} className={css.words}>{children}</main>
     </div>
   );
