@@ -12,8 +12,6 @@ import { Problem } from './tasks';
 import css from './log.module.css';
 
 const SHORT: Record<string, string> = { 'Normal spontaneous vaginal delivery': 'Vaginal', 'Cesarean section': 'Cesarean' };
-/** Deliveries first, because they must be signed within a day. */
-const ORDER = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
 const wide = `${css.row} ${css.wide}`;
 /** Rarely filled in on the spot, so they start folded away. */
 const folded = (key: string) => /Initial|Number$|^postOp|^interruption|^who/.test(key);
@@ -21,19 +19,19 @@ const folded = (key: string) => /Initial|Number$|^postOp|^interruption|^who/.tes
 /** What was done, then where, then who. */
 const place = (f: Field) => (f.required ? 0 : f.key === 'agency' ? 2 : /urse|eacher|supervisor/.test(f.key) ? 3 : 1);
 
-type Props = { items: Item[]; fields: Field[]; now: number; last: Record<string, string[]>; start?: string; entry?: Entry };
+type Props = { items: Item[]; fields: Field[]; now: number; last: Record<string, string[]>; top?: string[]; start?: string; entry?: Entry };
 
-/** Logs a new case, or changes `entry`. `last` holds what the student typed before, newest first. */
-export function CaseForm({ items, fields, now, last, start, entry }: Props) {
+/** Logs a new case, or changes `entry`. `last` holds what the student typed before, newest first. `top` are the choices shown first, the rest is under "Something else". */
+export function CaseForm({ items, fields, now, last, top = [], start, entry }: Props) {
   const { saving, error, save } = useSave();
   const router = useRouter();
   const time = useNow(now);
-  const [id, setId] = useState(start ?? (entry ? items[0].id : ORDER[0]));
+  const [id, setId] = useState(start ?? top[0] ?? items[0].id);
   const [day, setDay] = useState(entry?.occurred_at ? dayOf(Date.parse(entry.occurred_at)) : dayOf(now));
   const [hour, setHour] = useState(entry?.occurred_at ? timeOf(Date.parse(entry.occurred_at)) : '');
   const [signed, setSigned] = useState(entry?.signed_at ? dayOf(Date.parse(entry.signed_at)) : '');
   const item = items.find((r) => r.id === id)!;
-  const prc = ORDER.flatMap((x) => items.filter((r) => r.id === x)), others = items.filter((r) => r.track !== 'PRC');
+  const shown = top.flatMap((x) => items.filter((r) => r.id === x)), others = items.filter((r) => !top.includes(r.id)), other = !top.includes(id);
   const mine = fields.filter((f) => item.guidebook_fields.includes(f.key)).sort((a, b) => place(a) - place(b));
   const timed = fields.find((f) => f.key === item.date_field)?.type === 'datetime';
   const delivery = needsSignature(item), at = delivery && !signed ? instant(day, hour) : null;
@@ -49,13 +47,13 @@ export function CaseForm({ items, fields, now, last, start, entry }: Props) {
       {!entry && (
         <fieldset className={css.opts}>
           <legend className="hidden">What did you do?</legend>
-          {prc.map((r) => <label key={r.id}><input type="radio" name="kind" checked={r.id === id} onChange={() => setId(r.id)} />{r.name}<Icon name="check" size={22} weight={3} /></label>)}
-          <label><input type="radio" name="kind" checked={item.track !== 'PRC'} onChange={() => setId(others[0].id)} />Something else<Icon name="check" size={22} weight={3} /></label>
+          {shown.map((r) => <label key={r.id}><input type="radio" name="kind" checked={r.id === id} onChange={() => setId(r.id)} />{r.name}<Icon name="check" size={22} weight={3} /></label>)}
+          <label><input type="radio" name="kind" checked={other} onChange={() => setId(others[0].id)} />Something else<Icon name="check" size={22} weight={3} /></label>
         </fieldset>
       )}
       <div>
         <section className={`tile ${css.form}`}>
-          {!entry && item.track !== 'PRC' && (
+          {!entry && other && (
             <label className={wide}><span>Which one</span><select value={id} onChange={(e) => setId(e.target.value)}>{others.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
           )}
           {item.date_field && <label className={css.row}><span>Date</span><input type="date" name="day" required max={dayOf(time)} value={day} onChange={(e) => setDay(e.target.value)} /></label>}

@@ -50,6 +50,15 @@ export type Need = { id: string; name: string; n: number };
 export const needs = (area: Area, board: { id: string; name: string; done: number; required: number }[]): Need[] =>
   AREAS[area].ids.flatMap((id) => board.filter((r) => r.id === id && left(r))).map((r) => ({ id: r.id, name: r.name, n: left(r) }));
 
+/** Deliveries first, because they must be signed within a day. */
+const USUAL = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
+/** The five choices on top of the log form. After a duty, also the morning after, they start with what is still open there. `items` must be loggable. */
+export function quick(items: { id: string; name: string; done: number; required: number; scope: string }[], plan: Plan, today: string) {
+  const area = plan[today] ?? plan[plus(today, -1)];
+  const open = area ? needs(area, items.filter((r) => r.scope !== 'group')).map((r) => r.id) : [];
+  return { ids: [...new Set([...open, ...USUAL])].slice(0, USUAL.length), area: open.length ? area : undefined };
+}
+
 /** What to save after planning. */
 export const changes = (old: Plan, now: Plan) => ({
   set: Object.entries(now).filter(([day, area]) => old[day] !== area).map(([day, area]) => ({ day, area })),

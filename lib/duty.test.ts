@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changes, headline, month, needs, nextDuty, shift, soon } from './duty.ts';
+import { changes, headline, month, needs, nextDuty, quick, shift, soon } from './duty.ts';
 
 const today = '2027-01-13'; // a Wednesday
 
@@ -46,4 +46,17 @@ test('Today shows duty from the day before, and says the same place only once', 
   assert.deepEqual(soon({ '2027-01-13': 'OR', '2027-01-14': 'DR' }, today), ['2027-01-13', '2027-01-14']);
   assert.deepEqual(soon({ '2027-01-13': 'OR', '2027-01-14': 'OR' }, today), ['2027-01-13']);
   assert.deepEqual(soon({ '2027-02-01': 'OR' }, '2027-01-31'), ['2027-02-01']);
+});
+
+test('the log form starts with what is still open at the duty of today or last night', () => {
+  const item = (id: string, done = 0, scope = 'individual') => ({ id, name: id, done, required: 3, scope });
+  const usual = ['prc-dr-assisted', 'prc-dr-handled', 'prc-dr-cord-care', 'prc-or-major', 'prc-or-circulating'];
+  const items = [...usual.map((id) => item(id)), item('ms-or-minor'), item('ms-surgical-case-study', 0, 'group'), item('chn-wound')];
+  assert.deepEqual(quick(items, {}, today), { ids: usual, area: undefined });
+  assert.deepEqual(quick(items, { [today]: 'OR' }, today), { ids: ['prc-or-major', 'prc-or-circulating', 'ms-or-minor', 'prc-dr-assisted', 'prc-dr-handled'], area: 'OR' });
+  assert.equal(quick(items, { '2027-01-12': 'CHN' }, today).ids[0], 'chn-wound', 'a night duty is logged the next morning');
+  assert.equal(quick(items, { '2027-01-12': 'CHN', [today]: 'OR' }, today).area, 'OR');
+  assert.deepEqual(quick(items, { [today]: 'MS' }, today), { ids: usual, area: undefined }, 'readings are not logged here');
+  const full = items.map((r) => (r.id === 'prc-or-major' ? item(r.id, 3) : r));
+  assert.deepEqual(quick(full, { [today]: 'OR' }, today).ids.slice(0, 2), ['prc-or-circulating', 'ms-or-minor']);
 });
