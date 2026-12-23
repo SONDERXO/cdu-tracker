@@ -81,7 +81,7 @@ Lines of a list glide to their new place in 300 ms (`useGlide` in `components/ho
 - Every screen has a loading, an empty and an error state. The empty state offers the next step. The error state says what to do.
 - Undo is better than "Are you sure?".
 - What a student wrote opens in its place when they tap it. "Remove" is in there, so one wrong tap deletes nothing.
-- Native controls first: a real date field, a real select. The likely days (today, tomorrow, next week) come before the calendar.
+- Native controls first: a real date field, a real select. The likely days (today, tomorrow, next week) come before the calendar. A due date is never in the past, but a late to-do may keep the one it has.
 
 ## Words
 

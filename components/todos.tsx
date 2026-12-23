@@ -84,10 +84,13 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
   useEffect(() => { if (todo) form.current?.querySelector<HTMLElement>(matchMedia('(pointer: coarse)').matches ? ':checked' : '[name=text]')?.focus({ preventScroll: true }); }, []);
 
   return (
-    <form ref={form} className={todo ? css.edit : css.panel} data-open={open || undefined} onFocus={() => setOpen(true)}
+    <form ref={form} className={todo ? css.edit : css.panel} noValidate data-open={open || undefined} onFocus={() => setOpen(true)}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose?.(); }}
       onSubmit={(e) => {
         e.preventDefault();
+        // Past dates are blocked, but a late to-do may keep the date it has.
+        const { text, day } = e.currentTarget;
+        if (!text.reportValidity() || (pick && day.value !== todo?.day && !day.reportValidity())) return;
         const data = new FormData(e.currentTarget);
         save(() => saveTodo(todo?.id ?? null, String(data.get('text')), String(data.get(pick ? 'day' : 'when'))), () => {
           if (onClose) return onClose();
@@ -99,7 +102,6 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
       <label className={css.what}><span className={todo && 'hidden'}>What do you need to do?</span>
         <input name="text" required maxLength={200} autoComplete="off" defaultValue={todo?.text} placeholder="Buy a new notebook" />
       </label>
-      {!todo && <p className={css.note}>No patient names,&nbsp;please.</p>}
       <fieldset className={css.when}>
         <legend className={todo && 'hidden'}>When</legend>
         {quick.map(([label, day]) => (
@@ -110,7 +112,7 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
           <label onClick={(e) => { if (!e.detail || pick) return; flushSync(() => setPick(true)); try { date.current!.showPicker(); } catch { /* an older browser: the field is there to tap */ } }}>
             <input type="radio" name="when" value="" defaultChecked={!chosen} onChange={() => setPick(true)} />Pick a date<Icon name="duty" size={20} />
           </label>
-          <input ref={date} type="date" name="day" aria-label="Date" min="2000-01-01" required disabled={!pick} defaultValue={chosen ? undefined : todo?.day ?? undefined} />
+          <input ref={date} type="date" name="day" aria-label="Date" min={today} required disabled={!pick} defaultValue={chosen ? undefined : todo?.day ?? undefined} />
         </div>
       </fieldset>
       <div className={css.act}>

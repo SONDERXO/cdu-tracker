@@ -10,7 +10,6 @@
 .what input { width: 100%; height: 54px; padding: 0 var(--space-4); border: 2px solid var(--field); border-radius: var(--round-s); background: var(--page); color: var(--ink); font-size: var(--text-l); font-weight: 500; letter-spacing: 0; }
 .panel .what input { border-color: var(--white); background: var(--white); color: var(--navy); }
 .panel .what input::placeholder { color: color-mix(in srgb, var(--navy) 70%, var(--white)); }
-.note { margin-top: calc(-1 * var(--space-2)); font-size: var(--text-s); }
 
 .when { min-width: 0; margin: 0; padding: 0; border: 0; }
 .when i { font-style: normal; }
@@ -23,7 +22,7 @@
 .panel .when label:has(:focus-visible) { outline-color: var(--white); }
 .when [type='radio'] { position: absolute; opacity: 0; }
 .panel .when > * { margin-inline: calc(-1 * var(--space-3)); }
-.panel .when > legend { margin-inline: 0; }
+.panel .when > legend { width: 100%; margin: 0 0 var(--space-2); border-bottom: 2px solid var(--on-navy-line); }
 /* "Pick a date" turns into the date field itself. */
 .pick { position: relative; }
 .pick [type='date'] { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 var(--space-3); border: 2px solid var(--chosen); border-radius: var(--round-m); background: var(--chosen); color: var(--chosen-text); font-weight: 600; }
@@ -72,8 +71,8 @@
 @media (max-width: 760px) {
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: 28px; }
   .panel { position: static; padding: var(--space-5); }
-  .panel :is(.when, .note) { animation: unfold 300ms var(--ease); }
-  .panel:not([data-open]) :is(.when, .note) { display: none; }
+  .panel .when { animation: unfold 300ms var(--ease); }
+  .panel:not([data-open]) .when { display: none; }
   .panel .when { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, 30%), 1fr)); gap: var(--space-1); }
   .panel .when > * { margin-inline: 0; }
   .panel .when legend { grid-column: 1 / -1; }
