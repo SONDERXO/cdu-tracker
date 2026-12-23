@@ -22,7 +22,7 @@ test('at night the site sends people to bed, by day it feeds them', () => {
 test('the PRC line follows the progress, and names the last case', () => {
   const rows = (...done: number[]) => done.map((n, i) => ({ name: ['Major operation', 'Cord care'][i], done: n, required: 3 }));
   assert.match(casesLine(rows(0, 0)), /first/);
-  assert.match(casesLine(rows(1, 0)), /empty block/);
+  assert.match(casesLine(rows(1, 0)), /before you/);
   assert.match(casesLine(rows(2, 1)), /Halfway/);
   assert.equal(casesLine(rows(3, 2)), 'One more cord care. You’ve got\u00a0this.');
   assert.match(casesLine(rows(3, 5)), /celebrate/);

@@ -18,9 +18,9 @@ export function casesLine(rows: { name: string; done: number; required: number }
   const open = sum(left), all = sum((r) => r.required);
   if (!open) return 'Every PRC case is logged. Go\u00a0celebrate.';
   if (open === 1) return `One more ${rows.find(left)!.name.toLowerCase()}. You’ve got\u00a0this.`;
-  if (open === all) return 'It starts with the first one. Pick an empty block to log\u00a0it.';
-  if (open <= all / 2) return 'Halfway there. Pick an empty block to log the\u00a0next.';
-  return 'Finished one? Pick an empty block to log\u00a0it.';
+  if (open === all) return 'It starts with the first one. Log it here when you have\u00a0it.';
+  if (open <= all / 2) return 'Halfway there. Keep\u00a0going.';
+  return 'Finished one? Log it before you\u00a0forget.';
 }
 
 /** What comes first on the to-do list. */

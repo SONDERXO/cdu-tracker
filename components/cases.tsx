@@ -38,20 +38,14 @@ function Block({ entry, item }: { entry: Entry; item: Item }) {
   );
 }
 
-/** A block for each entry, then an empty one for each that is left. */
-export function Blocks({ item, className, words = false }: { item: Item; className: string; words?: boolean }) {
+/** A block for each entry, then the one to log next. What comes after that is only an outline, so there is one clear place to press. */
+export function Blocks({ item, className }: { item: Item; className: string }) {
   const empty = Math.max(item.required - item.entries.length, item.done < item.required ? 1 : 0);
   return (
     <ul className={className}>
       {item.entries.map((e) => <li key={e.id}><Block entry={e} item={item} /></li>)}
-      {Array.from({ length: empty }, (_, i) => (
-        <li key={i}>
-          <Link href={`/log?for=${item.id}`} className={css.block}>
-            <Icon name="plus" size={26} weight={2.8} />
-            {words ? <strong>Log it</strong> : <span className="hidden">Log: {item.name}</span>}
-          </Link>
-        </li>
-      ))}
+      {empty > 0 && <li><Link href={`/log?for=${item.id}`} className={css.block}><Icon name="plus" size={24} weight={2.8} /><strong>Log it<span className="hidden">: {item.name}</span></strong></Link></li>}
+      {Array.from({ length: Math.max(0, empty - 1) }, (_, i) => <li key={i} aria-hidden="true" className={css.later} />)}
     </ul>
   );
 }

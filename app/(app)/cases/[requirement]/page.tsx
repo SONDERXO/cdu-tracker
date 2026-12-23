@@ -33,7 +33,7 @@ export default async function Requirement({ params }: Props) {
       <h1>{item.name}, {plain ? (n ? 'to\u00a0do.' : 'done.') : n ? `${n}\u00a0to\u00a0go.` : 'done.'}</h1>
       <p className="lead">{item.description}</p>
       {due}
-      {plain && n ? <SaveDone id={item.id} /> : <Blocks item={item} className={css.three} words />}
+      {plain && n ? <SaveDone id={item.id} /> : <Blocks item={item} className={css.three} />}
       {item.rules.length + item.suggested_examples.length + item.document_contents.length > 0 && (
         <div className={css.pair}>
           {item.rules.length > 0 && (

@@ -32,6 +32,14 @@ export const percent = (rows: { done: number; required: number }[]) =>
 /** How many cases or requirements are left. */
 export const left = (r: { done: number; required: number }) => Math.max(0, r.required - r.done);
 
+const HURRY: State[] = ['unsigned', 'returned', 'draft'];
+/** What to do first: a case that waits for the student, the oldest signature on top. Otherwise the type that is closest to complete. Nothing when all is done. */
+export function nextStep<T extends Requirement & { required: number; done: number; entries: Entry[] }>(items: T[]): { item: T; entry?: Entry; state?: State } | undefined {
+  const waiting = items.flatMap((item) => item.entries.map((entry) => ({ item, entry, state: stateOf(entry, item) }))).filter((x) => HURRY.includes(x.state))
+    .sort((a, b) => HURRY.indexOf(a.state) - HURRY.indexOf(b.state) || (a.entry.occurred_at ?? '9').localeCompare(b.entry.occurred_at ?? '9'));
+  return waiting[0] ?? items.filter(left).sort((a, b) => left(a) - left(b)).map((item) => ({ item }))[0];
+}
+
 const REPEATED = ['agency', 'orNurseOnDuty', 'nurseOnDuty', 'drNurseOnDuty', 'registeredNurse', 'supervisor', 'clinicalTeacher'];
 /** The hospitals, nurses and teachers of earlier cases, newest first. Patient details are never carried over. */
 export function lastUsed(entries: Entry[]) {

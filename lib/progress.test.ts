@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countDone, lastUsed, left, percent, stateOf, type Entry } from './progress.ts';
+import { countDone, lastUsed, left, nextStep, percent, stateOf, type Entry } from './progress.ts';
 
 const entry = (more: Partial<Entry> = {}): Entry => ({ id: '1', requirement_id: 'x', student_id: 's', status: 'submitted', occurred_at: null, signed_at: null, fields: {}, review_comment: null, created_at: '', ...more });
 const delivery = { date_field: 'deliveryDateTime', unit: 'case' as const }, wound = { date_field: 'datePerformed', unit: 'case' as const };
@@ -29,6 +29,18 @@ test('the worked example of the brief gives 46%, and extra cases never push it p
   assert.equal(left({ done: 5, required: 3 }), 0);
   assert.equal(percent([3, 3, 3].map((done) => ({ done, required: 3 }))), 100);
   assert.equal(percent([]), 0);
+});
+
+test('the next step is a waiting case first, then the type closest to complete', () => {
+  const row = (id: string, done: number, entries: Entry[] = []) => ({ ...delivery, id, done, required: 3, entries }) as unknown as Parameters<typeof nextStep>[0][number];
+  const step = (...rows: ReturnType<typeof row>[]) => { const s = nextStep(rows); return s && [s.item.id, s.entry?.id]; };
+  const signed = { signed_at: '2027-01-02' };
+  assert.deepEqual(step(row('a', 0), row('b', 2, [entry(signed)]), row('c', 1)), ['b', undefined]);
+  assert.deepEqual(step(row('a', 0), row('b', 0)), ['a', undefined], 'nothing yet: the first one');
+  assert.deepEqual(step(row('full', 3), row('b', 0)), ['b', undefined]);
+  assert.deepEqual(step(row('a', 2, [entry({ id: 'draft', status: 'draft' })]), row('b', 0, [entry({ id: 'new', occurred_at: '2027-01-13' }), entry({ id: 'old', occurred_at: '2027-01-12' })])), ['b', 'old']);
+  assert.deepEqual(step(row('full', 3, [entry({ id: 'extra', status: 'returned' })])), ['full', 'extra'], 'also when the type is complete');
+  assert.equal(step(row('a', 3), row('b', 4)), undefined);
 });
 
 test('the form starts with the newest hospital, nurse and teacher, and never with a patient or an operation', () => {
