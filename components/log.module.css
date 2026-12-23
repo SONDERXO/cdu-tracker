@@ -14,15 +14,15 @@
 .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 66px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--pale); }
 .form > .row:first-child { border-top: 0; }
 .row > span:first-child { flex: 1 1 40%; color: var(--grey); line-height: 1.3; }
-.row > input:not([type='checkbox']), .row > select, .row > textarea { flex: 1 1 60%; min-width: 0; max-width: 300px; height: var(--tap); padding: 0 var(--space-4); border: 2px solid var(--field); border-radius: var(--round-s); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; }
+.row > input:not([type='checkbox']), .row > select, .row > textarea { flex: 1 1 60%; min-width: 0; max-width: 300px; height: var(--tap); padding: 0 var(--space-4); border: 2px solid var(--field); border-radius: var(--round-s); background: var(--page); color: var(--ink); font: inherit; font-weight: 600; }
 .row > textarea { height: 92px; padding-block: 10px; resize: vertical; }
 .row > select { padding-right: var(--space-2); text-overflow: ellipsis; cursor: pointer; }
 .row > input[type='checkbox'] { width: 30px; height: 30px; accent-color: var(--blue); cursor: pointer; }
 .kinds { display: flex; flex: 1 1 60%; gap: 4px; max-width: 300px; padding: 4px; border-radius: var(--round-full); background: var(--pale); }
 .kinds label { position: relative; display: grid; flex: 1; place-items: center; min-height: var(--tap); padding: 0 var(--space-2); border-radius: var(--round-full); font-size: 1rem; font-weight: 600; cursor: pointer; }
-.kinds label:has(:checked) { background: var(--white); box-shadow: var(--shadow); }
+.kinds label:has(:checked) { background: var(--raised); box-shadow: var(--shadow); }
 .more { border-top: 1px solid var(--pale); }
-.more summary { display: flex; align-items: center; gap: var(--space-2); min-height: 62px; font-size: var(--text-m); font-weight: 600; color: var(--blue); list-style: none; cursor: pointer; }
+.more summary { display: flex; align-items: center; gap: var(--space-2); min-height: 62px; font-size: var(--text-m); font-weight: 600; color: var(--link); list-style: none; cursor: pointer; }
 .more summary::-webkit-details-marker { display: none; }
 .note { margin-top: var(--space-4); font-size: var(--text-m); color: var(--grey); }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: var(--space-5); font-weight: 500; }

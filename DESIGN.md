@@ -39,7 +39,9 @@ Color has a meaning. It always comes with a word or an icon too, so nobody has t
 
 There is no red or green. An error is bold text next to the control that caused it.
 
-**Presets, with the Settings screen:** Teal `#0B7A75`, Green `#1F7A3D`, Berry `#B0235F`, Rust `#B4470F`, Slate `#3B4A63`, each with light or dark. A preset swaps the blue, navy, mist and pale tokens. The meaning stays the same.
+**Presets, on the Settings screen:** Teal `#0B7A75`, Green `#1F7A3D`, Berry `#B0235F`, Rust `#B4470F`, Slate `#3B4A63`, each with light or dark. A preset swaps the tokens at the top of `app/globals.css`. The meaning stays the same. The login page is always blue.
+
+So that dark mode works, use `--page` for the background of a page or a field, `--raised` for the moving part of a switch, and `--link` for blue text, thin lines and small marks. Use `--white` only on the accent color.
 
 ## Type
 

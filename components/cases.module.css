@@ -2,8 +2,8 @@
 .seg { display: flex; padding: 5px; border-radius: var(--round-full); background: var(--pale); }
 .seg a { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); height: var(--tap); padding: 0 22px; border-radius: var(--round-full); font-size: var(--text-m); font-weight: 600; }
 .seg span { color: var(--grey); }
-.seg [aria-current] { background: var(--white); box-shadow: var(--shadow); }
-.seg [aria-current] span { color: var(--blue); }
+.seg [aria-current] { background: var(--raised); box-shadow: var(--shadow); }
+.seg [aria-current] span { color: var(--link); }
 
 .board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: var(--space-7); }
 .type { display: block; min-height: 52px; margin-bottom: var(--space-3); line-height: 1.35; }
@@ -11,7 +11,7 @@
 .type p { font-size: var(--text-m); color: var(--grey); }
 .type:hover h2, .row:hover b, .back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .slots { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.block { display: flex; flex-direction: column; justify-content: space-between; height: 138px; padding: 18px; border-radius: var(--round-l); background: var(--pale); color: var(--blue); font-size: 1rem; line-height: 1.3; transition: background-color var(--quick), transform var(--quick); }
+.block { display: flex; flex-direction: column; justify-content: space-between; height: 138px; padding: 18px; border-radius: var(--round-l); background: var(--pale); color: var(--link); font-size: 1rem; line-height: 1.3; transition: background-color var(--quick), transform var(--quick); }
 .block:hover { background: var(--select); }
 .block:active { transform: scale(0.97); }
 .block strong { display: block; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
@@ -25,7 +25,7 @@
 .course:hover { background: var(--pale); }
 .course strong { display: block; font-size: 34px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
 .bar { display: block; height: 8px; margin-top: var(--space-3); border-radius: 4px; background: var(--pale); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--link); }
 .course[aria-current] { scroll-initial-target: nearest; background: var(--blue); color: var(--white); }
 .course[aria-current] .bar { background: rgb(255 255 255 / 0.3); }
 .course[aria-current] .bar i { background: var(--white); }
@@ -36,9 +36,9 @@
 .row > span:last-child { min-width: 48px; text-align: right; font-size: var(--text-m); color: var(--grey); }
 .dots { display: flex; gap: var(--space-1); }
 .dots i { width: 22px; height: 22px; border-radius: 7px; background: var(--pale); }
-.dots .on { background: var(--blue); }
+.dots .on { background: var(--link); }
 
-.back { display: inline-flex; align-items: center; gap: 6px; height: var(--tap); margin: -24px 0 6px -4px; font-weight: 600; color: var(--blue); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: var(--tap); margin: -24px 0 6px -4px; font-weight: 600; color: var(--link); }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 36px 0 0; padding: 0; list-style: none; }
 .three .block { height: 168px; padding: var(--space-5); border-radius: var(--round-xl); font-size: var(--text-l); }
 .three .block strong { font-size: 28px; letter-spacing: -0.03em; }
@@ -58,7 +58,7 @@
 .topics li:first-child { border-top: 0; }
 .topics label { display: flex; align-items: center; gap: var(--space-4); min-height: 66px; padding: 10px 0; font-weight: 600; line-height: 1.3; cursor: pointer; }
 .topics input { position: absolute; opacity: 0; }
-.box { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--white); box-shadow: inset 0 0 0 2px var(--field); color: transparent; }
+.box { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--page); box-shadow: inset 0 0 0 2px var(--field); color: transparent; }
 .topics :checked + .box { background: var(--blue); box-shadow: none; color: var(--white); }
 .topics :focus-visible + .box { outline: 3px solid var(--ink); outline-offset: 3px; }
 .count { display: flex; flex-direction: column; align-self: start; min-height: 420px; padding: var(--space-6); border-radius: var(--round-xl); background: var(--blue); color: var(--white); }

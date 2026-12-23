@@ -19,15 +19,16 @@ function need<T>({ data, error }: { data: unknown; error: { message: string } | 
   return data as T;
 }
 
+export type Color = 'blue' | 'teal' | 'green' | 'berry' | 'rust' | 'slate';
 type Section = { id: string; name: string; year_level: number; batch_id: string };
-type Profile = { id: string; name: string; email: string; section: Section | null };
+type Profile = { id: string; name: string; email: string; color: Color; dark: boolean; section: Section | null };
 
 /** The signed-in person: null when nobody is, and `profile` is null when the account is not a student. */
 export const getAccount = cache(async () => {
   const db = await connect();
   const { data } = await db.auth.getClaims();
   if (!data) return null;
-  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, section:sections!section_id(id, name, year_level, batch_id)')
+  const profile = need<Profile | null>(await db.from('profiles').select('id, name, email, color, dark, section:sections!section_id(id, name, year_level, batch_id)')
     .eq('id', data.claims.sub).eq('role', 'student').maybeSingle());
   return { profile };
 });

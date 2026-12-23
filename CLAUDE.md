@@ -2,7 +2,7 @@
 
 A website where CDU nursing students log hospital cases and teachers verify them. Next.js (App Router) with plain CSS. Supabase holds the database and the accounts. Vercel comes in a later build step.
 
-Only the student side is built. Teacher and admin screens are paused, so a logged case counts at once (`countDone` in `lib/progress.ts`). When teachers join, count only `verified` there. Colors and email reminders are approved but not built.
+Only the student side is built. Teacher and admin screens are paused, so a logged case counts at once (`countDone` in `lib/progress.ts`). When teachers join, count only `verified` there. Email reminders are approved but not built.
 
 - Read `DESIGN.md` before you change anything people see.
 - Start the site: `npx supabase start`, then `npm run dev`. The first time, put `SUPABASE_URL` and `SUPABASE_KEY` (the API URL and the publishable key from `npx supabase status`) in `.env.local`.

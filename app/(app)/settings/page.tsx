@@ -1,22 +1,29 @@
 import type { Metadata } from 'next';
 import { signOut } from '@/app/actions';
-import css from '@/components/cases.module.css';
+import { LookPicker } from '@/components/look';
+import css from '@/components/look.module.css';
 import { getStudent } from '@/lib/cases';
 
 export const metadata: Metadata = { title: 'Settings' };
 
 export default async function Settings() {
-  const { name, email, sectionName } = await getStudent();
+  const { name, email, sectionName, color, dark } = await getStudent();
   return (
     <>
-      <h1>Your account.</h1>
-      <p className="lead">Something wrong here? Tell your&nbsp;teacher.</p>
-      <dl className={`tile ${css.facts}`} style={{ marginTop: 'var(--space-7)' }}>
-        <div><dt>Name</dt><dd>{name}</dd></div>
-        <div><dt>School account</dt><dd>{email}</dd></div>
-        <div><dt>Section</dt><dd>{sectionName}</dd></div>
-      </dl>
-      <form action={signOut} className={css.under}><button className="btn outline">Sign out</button></form>
+      <h1>Make it&nbsp;yours.</h1>
+      <p className="lead">Saved to your account, so your phone and laptop&nbsp;match.</p>
+      <div className={css.set}>
+        <LookPicker color={color} dark={dark} />
+        <section className={`tile ${css.pad}`}>
+          <h2>Your account</h2>
+          <dl className={css.facts}>
+            <div><dt>Name</dt><dd>{name}</dd></div>
+            <div><dt>School account</dt><dd>{email}</dd></div>
+            <div><dt>Section</dt><dd>{sectionName}</dd></div>
+          </dl>
+          <form action={signOut}><button className="btn outline">Sign out</button></form>
+        </section>
+      </div>
     </>
   );
 }

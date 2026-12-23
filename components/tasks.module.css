@@ -18,7 +18,7 @@
 .quiet .say p { color: var(--grey); }
 .quiet .time strong { font-size: 76px; }
 .quiet .track { background: var(--pale); }
-.quiet .track span { background: var(--blue); }
+.quiet .track span { background: var(--link); }
 
 .small { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-6); }
 .small p, .signed p { margin-top: var(--space-2); color: var(--grey); }

@@ -2,8 +2,9 @@
 :root {
   /* The size of everything. `--screen` is the full height of the window at that size, `--tap` the smallest thing to press. */
   --zoom: 0.8; --screen: calc(100dvh / var(--zoom)); --tap: 46px;
-  --blue: #1A5AE0; --blue-press: #1347BE; --navy: #0C2F7E; --navy-soft: rgb(12 47 126 / 0.35);
+  --blue: #1A5AE0; --blue-press: #1347BE; --navy: #0C2F7E; --navy-soft: color-mix(in srgb, var(--navy) 35%, transparent);
   --ink: #0E1B33; --grey: #55657F; --white: #FFFFFF; --mist: #F1F5FC; --pale: #DCE7FB; --field: #6583C8; --select: #BFD4FB;
+  --page: var(--white); --raised: var(--white); --link: var(--blue); /* these three change in the dark */
   --on-navy: #D5E1FB; --on-navy-line: rgb(255 255 255 / 0.6); --on-navy-fill: rgb(255 255 255 / 0.2);
 
   --text-s: 1rem; --text-m: 1.0625rem; --text-l: 1.125rem; --text-lead: 1.25rem;
@@ -17,9 +18,27 @@
 @media (max-width: 900px) { :root { --zoom: 0.9; --tap: 49px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
 @media (max-width: 640px) { :root { --title-m: 1.875rem; --figure: 6.5rem; } }
 
+/* The look a student picked. app/(app)/layout.tsx puts it on the page. */
+:root:has([data-color='teal']) { --blue: #0B7A75; --navy: #07433F; --mist: #EEF7F6; --pale: #D0EAE8; }
+:root:has([data-color='green']) { --blue: #1F7A3D; --navy: #0F4522; --mist: #EFF7F1; --pale: #D3EBDA; }
+:root:has([data-color='berry']) { --blue: #B0235F; --navy: #5E0F31; --mist: #FCF1F5; --pale: #F7D9E5; }
+:root:has([data-color='rust']) { --blue: #B4470F; --navy: #5F2406; --mist: #FDF3ED; --pale: #F8DDCE; }
+:root:has([data-color='slate']) { --blue: #3B4A63; --navy: #1B2536; --mist: #F2F4F8; --pale: #DDE3EC; }
+:root:has([data-color]:not(:where([data-color='blue']))) { /* :where keeps this as weak as the dark rule below, so dark wins */
+  --link: color-mix(in srgb, var(--blue) 88%, black);
+  --blue-press: color-mix(in srgb, var(--blue) 84%, black); --select: color-mix(in srgb, var(--blue) 28%, white);
+  --field: color-mix(in srgb, var(--blue) 60%, #A9B4C6); --on-navy: color-mix(in srgb, var(--blue) 16%, white);
+}
+:root:has([data-dark='true']) {
+  color-scheme: dark;
+  --page: #0C1424; --raised: #3D4E70; --ink: #EEF3FF; --grey: #B4C1D8; --mist: #18233A; --pale: #2C3A55; --select: #3B4C6D; --field: #7C8BA6;
+  --link: color-mix(in srgb, var(--blue) 35%, white);
+}
+:root:has([data-dark='true'][data-color='slate']) { --navy: #506283; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { zoom: var(--zoom); margin: 0; background: var(--white); color: var(--ink); font: 400 var(--text-l) / 1.45 var(--font), 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+body { zoom: var(--zoom); margin: 0; background: var(--page); color: var(--ink); font: 400 var(--text-l) / 1.45 var(--font), 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, p { margin: 0; }
 h1, h2 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-size: var(--title-l); line-height: 1; letter-spacing: -0.04em; }
@@ -44,13 +63,14 @@ main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(-
 .solid { background: var(--blue); color: var(--white); }
 .solid:hover:enabled, a.solid:hover { background: var(--blue-press); }
 .white { background: var(--white); color: var(--navy); }
-.outline { border-color: var(--blue); background: var(--white); color: var(--blue); }
-.white:hover, .outline:hover { background: var(--pale); }
+.outline { border-color: var(--link); background: var(--page); color: var(--link); }
+.white:hover { background: var(--on-navy); }
+.outline:hover { background: var(--pale); }
 .ghost { border-color: var(--on-navy-line); background: transparent; color: var(--white); }
 .ghost:hover { background: var(--on-navy-fill); }
 
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; padding: var(--space-3) var(--space-5); border-radius: var(--round-full); background: var(--ink); color: var(--white); transform: translateY(-200%); }
+.skip { position: absolute; top: var(--space-2); left: var(--space-2); z-index: 1; padding: var(--space-3) var(--space-5); border-radius: var(--round-full); background: var(--ink); color: var(--page); transform: translateY(-200%); }
 .skip:focus { transform: none; }
 
 @media (max-width: 1100px) { main { padding: var(--space-7) var(--space-5) var(--space-7) 44px; } }
