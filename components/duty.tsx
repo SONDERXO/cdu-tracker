@@ -3,16 +3,16 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { saveDuties } from '@/app/actions';
-import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan } from '@/lib/duty';
+import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
 import { useSave } from './hooks';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 import { Problem } from './tasks';
 import cases from './cases.module.css';
 import css from './duty.module.css';
-import log from './log.module.css';
 
 const CODES = Object.keys(AREAS) as Area[];
 const SHOWN = 3;
+const ICONS: Record<Shift, IconName> = { Morning: 'morning', Afternoon: 'today', Night: 'night' };
 
 /** The calendar and the chosen duty. While planning, a tap on a day puts the chosen area and shift there, and a second tap takes it away. */
 export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area, Need[]>; today: string }) {
@@ -20,6 +20,7 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
   const [draft, setDraft] = useState<Plan | null>(null);
   const [duty, setDuty] = useState<Duty>({ area: 'OR', shift: null });
   const [picked, setPicked] = useState<string>();
+  const [planned, setPlanned] = useState(false); // after planning, the keyboard goes back to the button that started it
   const next = nextDuty(plan, today);
   const [shown, setShown] = useState((next ?? today).slice(0, 7));
 
@@ -31,7 +32,44 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
     const { [day]: old, ...rest } = draft;
     setDraft(same(old, duty) ? rest : { ...rest, [day]: duty });
   };
-  const start = <button type="button" className={`btn ${next ? 'outline' : 'white'}`} onClick={() => setDraft(plan)}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
+  const start = <button type="button" autoFocus={planned} className={`btn ${next ? 'outline' : 'white'}`} onClick={() => { setDraft(plan); setPlanned(true); }}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
+  const used = days.flatMap((day) => plan[day] ?? []);
+
+  const calendar = (
+    <section className={`tile ${css.cal}`}>
+      <div className={css.top}>
+        <h2 aria-live="polite">{name}</h2>
+        <button type="button" aria-label="Previous month" onClick={() => setShown(shift(shown, -1))}><Icon name="back" weight={2.6} /></button>
+        <button type="button" aria-label="Next month" onClick={() => setShown(shift(shown, 1))}><Icon name="next" weight={2.6} /></button>
+      </div>
+      <div aria-hidden="true" className={css.week}>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d}>{d}</span>)}</div>
+      <div className={css.days}>
+        {days.map((day, i) => {
+          const at = now[day], past = day < today;
+          return (
+            <button key={day} type="button" disabled={past || (!draft && !at)} onClick={() => tap(day)}
+              aria-label={`${longDay(day)}${at ? `, ${withShift(AREAS[at.area].name, at.shift)}` : ''}`} aria-current={day === today ? 'date' : undefined} aria-pressed={draft ? !!at : at ? day === chosen : undefined}
+              className={`${css.day} ${past ? css.past : ''} ${at ? css.on : ''} ${!draft && at && day === chosen ? css.chosen : ''}`} style={i ? undefined : { gridColumnStart: blanks + 1 }}>
+              {Number(day.slice(8))}{at && <small>{at.area}{at.shift && <Icon name={ICONS[at.shift]} size={17} weight={2.4} />}</small>}
+            </button>
+          );
+        })}
+      </div>
+      {draft ? (
+        <div className={css.save}>
+          <p aria-live="polite">{changed ? `${changed} day${changed > 1 ? 's' : ''} changed` : 'Nothing changed yet'}</p>
+          <button type="button" className="btn outline" disabled={saving} onClick={() => setDraft(null)}>Cancel</button>
+          <button type="button" className="btn solid" disabled={saving || !changed} onClick={() => save(() => saveDuties(set, drop), () => { setDraft(null); setPicked(undefined); })}>{saving ? 'Saving…' : 'Save my dates'}</button>
+          <Problem text={error} />
+        </div>
+      ) : used.length > 0 && (
+        <ul aria-label="What the marks mean" className={css.key}>
+          {CODES.filter((a) => used.some((d) => d.area === a)).map((a) => <li key={a}><strong>{a}</strong>{AREAS[a].name}</li>)}
+          {SHIFTS.filter((s) => used.some((d) => d.shift === s)).map((s) => <li key={s}><strong><Icon name={ICONS[s]} size={18} weight={2.4} /></strong>{s} shift</li>)}
+        </ul>
+      )}
+    </section>
+  );
 
   return (
     <>
@@ -40,65 +78,40 @@ export function DutyPlan({ plan, need, today }: { plan: Plan; need: Record<Area,
         {!draft && next && start}
       </div>
       {draft && <p className="lead">Pick where and when, then tap your days. Tap again to remove&nbsp;one.</p>}
-      <div className={css.plan}>
-        <section className={`tile ${css.cal}`}>
-          {draft && (
-            <>
-              <fieldset className={css.areas}>
-                <legend className="hidden">Where</legend>
-                {CODES.map((a) => (
-                  <label key={a}><input type="radio" name="area" checked={a === duty.area} onChange={() => setDuty({ ...duty, area: a })} /><strong>{a}</strong>{AREAS[a].name}</label>
+      {draft ? (
+        <div className={`${css.plan} ${css.adding}`}>
+          <section className={css.info}>
+            <fieldset className={css.areas}>
+              <legend>Where</legend>
+              {CODES.map((a) => (
+                <label key={a}><input type="radio" name="area" autoFocus={a === duty.area} checked={a === duty.area} onChange={() => setDuty({ ...duty, area: a })} /><strong>{AREAS[a].name}</strong><span>{a}</span></label>
+              ))}
+            </fieldset>
+            <fieldset className={css.shifts}>
+              <legend>When</legend>
+              <div>
+                {[null, ...SHIFTS].map((s) => (
+                  <label key={s}><input type="radio" name="shift" checked={s === duty.shift} onChange={() => setDuty({ ...duty, shift: s })} /><Icon name={s ? ICONS[s] : 'clock'} size={24} />{s ?? 'Any'}<span className="hidden"> shift</span></label>
                 ))}
-              </fieldset>
-              <fieldset className={css.shifts}>
-                <legend className="hidden">Shift</legend>
-                <span className={log.kinds} style={{ maxWidth: 'none' }}>
-                  {[null, ...SHIFTS].map((s) => <label key={s}><input type="radio" name="shift" checked={s === duty.shift} onChange={() => setDuty({ ...duty, shift: s })} />{s ?? 'Any'}<span className="hidden"> shift</span></label>)}
-                </span>
-              </fieldset>
-            </>
-          )}
-          <div className={css.top}>
-            <h2 aria-live="polite">{name}</h2>
-            <button type="button" aria-label="Previous month" onClick={() => setShown(shift(shown, -1))}><Icon name="back" weight={2.6} /></button>
-            <button type="button" aria-label="Next month" onClick={() => setShown(shift(shown, 1))}><Icon name="next" weight={2.6} /></button>
-          </div>
-          <div aria-hidden="true" className={css.week}>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d}>{d}</span>)}</div>
-          <div className={css.days}>
-            {days.map((day, i) => {
-              const at = now[day], past = day < today;
-              return (
-                <button key={day} type="button" disabled={past || (!draft && !at)} onClick={() => tap(day)}
-                  aria-label={`${longDay(day)}${at ? `, ${withShift(AREAS[at.area].name, at.shift)}` : ''}`} aria-current={day === today ? 'date' : undefined} aria-pressed={draft ? !!at : at ? day === chosen : undefined}
-                  className={`${css.day} ${past ? css.past : ''} ${at ? css.on : ''} ${!draft && at && day === chosen ? css.chosen : ''}`} style={i ? undefined : { gridColumnStart: blanks + 1 }}>
-                  <span>{Number(day.slice(8))}{at?.shift && <small> {at.shift[0]}</small>}</span>{at && <small>{at.area}</small>}
-                </button>
-              );
-            })}
-          </div>
-          {!draft && <ul aria-label="Short names" className={css.key}>{CODES.map((a) => <li key={a}><strong>{a}</strong>{AREAS[a].name}</li>)}<li className={css.wide}>M is morning, A is afternoon, N is&nbsp;night.</li></ul>}
-        </section>
-
-        <section className={css.info}>
-          {draft ? (
-            <>
-              <h2 aria-live="polite">{changed ? `${changed} day${changed > 1 ? 's' : ''} changed` : 'Nothing changed yet'}</h2>
-              <p>Plan a whole rotation at once. You can switch the place, the shift and the month before you&nbsp;save.</p>
-              <div className={css.act}>
-                <button type="button" className="btn white" disabled={saving || !changed} onClick={() => save(() => saveDuties(set, drop), () => { setDraft(null); setPicked(undefined); })}>{saving ? 'Saving…' : 'Save my dates'}</button>
-                <button type="button" className="btn ghost" disabled={saving} onClick={() => setDraft(null)}>Cancel</button>
-                <Problem text={error} />
               </div>
-            </>
-          ) : chosen ? <Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} /> : (
-            <>
-              <h2>Add your duty&nbsp;dates</h2>
-              <p>Then you see what you still need from each place, and which notebook to&nbsp;bring.</p>
-              <div className={css.act}>{start}</div>
-            </>
-          )}
-        </section>
-      </div>
+            </fieldset>
+          </section>
+          {calendar}
+        </div>
+      ) : (
+        <div className={css.plan}>
+          {calendar}
+          <section className={css.info}>
+            {chosen ? <Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} /> : (
+              <>
+                <h2>Add your duty&nbsp;dates</h2>
+                <p>Then you see what you still need from each place, and which notebook to&nbsp;bring.</p>
+                <div className={css.act}>{start}</div>
+              </>
+            )}
+          </section>
+        </div>
+      )}
     </>
   );
 }
@@ -107,7 +120,7 @@ function Info({ day, duty: { area, shift }, need }: { day: string; duty: Duty; n
   const { name, course, code, bring } = AREAS[area], more = need.length - SHOWN;
   return (
     <>
-      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{withShift(name, shift)}<br />{course} course</p></div>
+      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{shift} shift</p>}</div>
       {need.length ? <p className={css.still}>Still needed</p> : <p className={css.still}>You have everything from here. Nice&nbsp;work.</p>}
       <ul>
         {need.slice(0, SHOWN).map((n) => <li key={n.id}><Link href={`/cases/${n.id}`}><strong>{n.n}</strong>{n.name}</Link></li>)}
