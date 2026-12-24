@@ -6,7 +6,7 @@ import type { MouseEvent } from 'react';
 import { left, percent } from '@/lib/progress';
 import css from './cases.module.css';
 
-const COURSES = [['MCN', 'Maternal and Child'], ['CHN', 'Community Health'], ['MS', 'Medical-Surgical'], ['PSYCH', 'Psychiatric'], ['RESEARCH', 'Research']];
+const COURSES = [['MCN', 'Maternal and Child'], ['CHN', 'Community Health'], ['MS', 'Medical-Surgical'], ['PSYCH', 'Psychiatric'], ['GER', 'Gerontology'], ['RESEARCH', 'Research']];
 
 type Row = { id: string; name: string; course: string | null; required: number; done: number; due: string | false };
 
@@ -34,7 +34,7 @@ export function Courses({ rows }: { rows: Row[] }) {
         })}
       </nav>
       <section>
-        <div className={css.sum}><h2>{name}</h2><p>{items.filter((r) => !left(r)).length} of {items.length} done</p></div>
+        <div className={css.sum}><h2>{name}</h2><p>{items.length ? `${items.filter((r) => !left(r)).length} of ${items.length} done` : 'The requirements of this course are not on the site\u00a0yet.'}</p></div>
         <ul className={css.rows}>
           {items.map((r) => (
             <li key={r.id}>
