@@ -15,11 +15,13 @@
   --shadow: 0 1px 4px rgb(0 0 0 / 0.12);
   --quick: 150ms; --slow: 600ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@media (max-width: 900px) { :root { --zoom: 0.9; --tap: 49px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
+@media (max-width: 900px) { :root { --zoom: 0.82; --tap: 54px; --row: 60px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
 /* A short laptop window: less empty space, then a little smaller, so a screen that nearly fits does fit. */
 @media (min-width: 901px) and (max-height: 840px) { :root { --title-l: 3.25rem; --space-6: 26px; --space-7: 28px; --row: 56px; } }
 @media (min-width: 901px) and (max-height: 690px) { :root { --title-l: 2.875rem; --space-5: 20px; --space-6: 20px; --space-7: 20px; --row: 50px; --tap: 42px; } }
 @media (min-width: 901px) and (max-height: 640px) { :root { --zoom: 0.76; --space-7: 16px; --row: 48px; } }
+/* The same for a small tablet held upright. */
+@media (min-width: 641px) and (max-width: 900px) and (max-height: 1080px) { :root { --zoom: 0.8; --tap: 55px; --space-6: 24px; --space-7: 24px; --row: 56px; } }
 @media (max-width: 640px) { :root { --title-m: 1.875rem; --figure: 6.5rem; } }
 
 /* The look a student picked. app/(app)/layout.tsx puts it on the page. */
@@ -56,6 +58,10 @@ svg { display: block; flex: none; }
 ::selection { background: var(--select); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 main:focus { outline: none; }
+/* Safari on an iPhone zooms in on a field with text under 16 px, and stays there. It also centers a date, and gives it a shape of its own. */
+@media (pointer: coarse) { :is(input:not([type='checkbox'], [type='radio']), select, textarea):is(:enabled, :disabled) { font-size: calc(16px / var(--zoom)); } }
+input:is([type='date'], [type='time']) { -webkit-appearance: none; appearance: none; }
+::-webkit-date-and-time-value { text-align: start; }
 /* A field shows focus on its own border, without the ring. `:enabled` makes this stronger than the border of the field itself. */
 :is(input:not([type='checkbox'], [type='radio']), select, textarea):enabled:focus-visible { outline: none; border-color: var(--link); }
 
