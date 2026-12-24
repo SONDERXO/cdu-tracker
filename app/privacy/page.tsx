@@ -39,7 +39,7 @@ export default function Privacy() {
       <h2>Change or delete it</h2>
       <p>You can change or remove your own cases, duty days, due dates and to-dos on the site at any time. The rest stays as long as you have an account. To get a copy of your data, or to have your account and everything in it deleted, write to the support email that Google shows when you sign&nbsp;in.</p>
 
-      <Link href="/" className="btn solid">Back to My Case&nbsp;Tracker</Link>
+      <Link href="/settings" className="btn solid">Back to My Case&nbsp;Tracker</Link>
     </main>
   );
 }
