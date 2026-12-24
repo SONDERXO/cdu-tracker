@@ -38,10 +38,6 @@ export function Stallion({ className }: { className?: string }) {
         <g data-smile="" opacity="0"><path stroke="currentColor" d={EYE} /><path fill="none" stroke="var(--blue)" strokeWidth="2.2" strokeLinecap="round" d="M65.6 40.6C67.4 36.4 71.8 35.8 75 39.6" /></g>
         <g data-mouth="" opacity="0"><path fill="var(--blue)" stroke="var(--blue)" strokeWidth="0.9" d="M76 66.8L93.4 69C92.8 71.8 91.2 73.6 88.8 74.6C84.5 76.4 80 75.2 77 73Z" /><path data-jaw="" style={from('73px 67px')} d={JAW} /></g>
       </g>
-      <g data-leg="" transform="translate(0 30)">
-        <path d="M54 81C62 75 73 70.6 81.6 70.6C86 70.6 87.8 73.4 86.6 76.4C78 77 70 81 63 91L48 96Z" />
-        <g data-shin="" style={from('82.6px 74.6px')}><path d="M78.6 74.6A4 4 0 0 1 86.6 74.6L85.8 81.8H80.6Z" /><path d="M80.4 82.8H86L89.4 88.4H78Z" /></g>
-      </g>
     </svg>
   );
 }

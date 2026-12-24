@@ -13,11 +13,6 @@ const NEIGH: Moves = {
   mouth: [MOUTH_SHUT, { opacity: 1, offset: 0.14, easing: 'step-end' }, { ...MOUTH_SHUT, offset: 0.8 }, MOUTH_SHUT],
   jaw: [{}, { transform: 'none', offset: 0.14 }, { transform: 'rotate(17deg)', offset: 0.28 }, { transform: 'rotate(11deg)', offset: 0.36 }, { transform: 'rotate(18deg)', offset: 0.44 }, { transform: 'rotate(11deg)', offset: 0.52 }, { transform: 'rotate(17deg)', offset: 0.6 }, { transform: 'none', offset: 0.8 }, {}],
 };
-const STAMP: Moves = {
-  bust: [{}, { transform: 'rotate(-12deg)', offset: 0.2 }, { transform: 'rotate(-12deg)', offset: 0.32 }, { transform: 'rotate(-8deg)', offset: 0.38 }, { transform: 'rotate(-12deg)', offset: 0.54 }, { transform: 'rotate(-8deg)', offset: 0.6 }, { transform: 'rotate(-9deg)', offset: 0.76 }, {}],
-  leg: [{}, { transform: 'translateY(30px)', offset: 0.08 }, { transform: 'none', offset: 0.24 }, { transform: 'none', offset: 0.32, easing: 'ease-in' }, { transform: 'translateY(3px)', offset: 0.38 }, { transform: 'none', offset: 0.52, easing: 'ease-in' }, { transform: 'translateY(3px)', offset: 0.6 }, { transform: 'translateY(3px)', offset: 0.76 }, {}],
-  shin: [{ transform: 'rotate(24deg)' }, { transform: 'rotate(24deg)', offset: 0.32, easing: 'ease-in' }, { transform: 'none', offset: 0.38 }, { transform: 'rotate(24deg)', offset: 0.52, easing: 'ease-in' }, { transform: 'none', offset: 0.6 }, { transform: 'none' }],
-};
 
 /** The big stallion on a laptop, the one in the header on a phone. */
 const seen = () => [...document.querySelectorAll('[data-stallion]')].filter((e) => e.getClientRects().length).at(-1);
@@ -32,13 +27,10 @@ function play(moves: Moves, duration: number) {
 /** Something is done or signed: it tosses its head twice and smiles. */
 export const happy = () => play(HAPPY, 1900);
 
-/** Every minute it neighs or stamps its hoof, in turn and without sound. Not in a hidden tab, and never in the middle of being happy. */
+/** Every minute it neighs, without sound. Not in a hidden tab, and never in the middle of being happy. */
 export function everyMinute() {
-  let neighs = false;
   const timer = setInterval(() => {
-    if (document.hidden || seen()?.getAnimations({ subtree: true }).length) return;
-    neighs = !neighs;
-    if (neighs) play(NEIGH, 1700); else play(STAMP, 1900);
+    if (!document.hidden && !seen()?.getAnimations({ subtree: true }).length) play(NEIGH, 1700);
   }, 60_000);
   return () => clearInterval(timer);
 }
