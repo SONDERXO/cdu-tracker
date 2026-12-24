@@ -8,7 +8,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 export function confetti(text = '') {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   happy();
-  const hearts = text.toLowerCase().replace(/\s+/g, ' ').includes(atob('am9obiBlbW1hbnVlbA==')); // a small secret, not spelled out because this code is public
+  const hearts = text.toLowerCase().split(/\W+/).some((word) => atob('ZW1tYW4gZW1tYW51ZWwgYXJhbmFz').split(' ').includes(word)); // a small secret, not spelled out because this code is public
   const layer = document.createElement('div');
   layer.dataset.confetti = '';
   layer.ariaHidden = 'true';
