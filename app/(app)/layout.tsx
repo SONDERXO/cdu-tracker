@@ -4,10 +4,10 @@ import { Nav } from '@/components/nav';
 import navCss from '@/components/nav.module.css';
 import { getAccount, getToday } from '@/lib/cases';
 
-/** The number beside "Today", or the mark that lets the stallion sleep. The menu still works when it cannot load. */
+/** The number beside "Today". The menu still works when it cannot load. */
 async function OpenCount() {
-  const { count: n, free } = await getToday().catch(() => ({ count: 0, free: false }));
-  return free ? <span hidden data-free="" /> : n ? <span className={navCss.count}>{n}<span className="hidden"> to do</span></span> : null;
+  const { count: n } = await getToday().catch(() => ({ count: 0 }));
+  return n ? <span className={navCss.count}>{n}<span className="hidden"> to do</span></span> : null;
 }
 
 export default async function AppLayout({ children }: { children: ReactNode }) {

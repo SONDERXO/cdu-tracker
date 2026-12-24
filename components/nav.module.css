@@ -10,10 +10,6 @@
 .tab:hover, .gear:hover { background: var(--navy-soft); }
 .tab[aria-current], .gear[aria-current] { background: var(--navy); }
 .horse { position: absolute; left: -8px; bottom: -24px; width: 258px; height: 258px; pointer-events: none; }
-/* Nothing left to do: the stallion sleeps. On a phone, the one in the header does. */
-.side [data-ear] { transition: transform 300ms var(--ease); }
-.side:has([data-free]) .horse [data-ear] { transform: rotate(-24deg); }
-.side:has([data-free]) .horse [data-lid] { display: inline; }
 .count { display: grid; place-items: center; min-width: 26px; height: 26px; margin-left: auto; padding: 0 var(--space-1); border-radius: 13px; background: var(--white); color: var(--blue); font-size: var(--text-s); font-weight: 700; }
 
 @media (max-width: 900px) {
@@ -21,8 +17,6 @@
   .top { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-1); }
   .brand { padding-left: var(--space-1); }
   .mark { width: 42px; height: 42px; }
-  .side:has([data-free]) .mark [data-ear] { transform: rotate(-24deg); }
-  .side:has([data-free]) .mark [data-lid] { display: inline; }
   .top .log { grid-column: auto; min-height: var(--tap); }
   .tabs { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: var(--space-2); }
   .tab { justify-content: center; gap: var(--space-1); height: var(--tap); padding: 0; font-size: 1rem; }

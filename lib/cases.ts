@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { closeBy, dated, upcoming } from './due.ts';
+import { closeBy, upcoming } from './due.ts';
 import type { Duty, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
@@ -82,7 +82,7 @@ export const getTodos = cache(async (): Promise<Todo[]> =>
     .or(`done_at.is.null,done_at.gte."${instant(dayOf(Date.now()))}"`).order('day', { nullsFirst: false }).order('created_at'))
     .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })));
 
-/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait, `free` is true when there is nothing at all. A case signed minutes ago stays, so it can be undone. */
+/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait. A case signed minutes ago stays, so it can be undone. */
 export const getToday = cache(async () => {
   const [{ first, id }, board, due, all] = await Promise.all([getStudent(), getBoard(), getDue(), getTodos()]);
   const mine = board.flatMap((item) => item.entries.filter((e) => e.student_id === id).map((e) => ({ item, e, state: stateOf(e, item) })));
@@ -95,6 +95,6 @@ export const getToday = cache(async () => {
   const toHandIn = upcoming(board, due, dayOf(Date.now()));
   const todos = closeBy(all, dayOf(Date.now()));
   const later = all.filter((t) => !t.done).length - todos.length, count = toSign.filter((t) => !t.done).length + toFinish.length + toHandIn.length + todos.length;
-  return { first, toSign, toFinish, toHandIn, todos, later, count, free: !count && !later && !dated(board, due).length };
+  return { first, toSign, toFinish, toHandIn, todos, later, count };
 });
 export type SignTask = { id: string; name: string; due: number; done: boolean };

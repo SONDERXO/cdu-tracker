@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Icon, Stallion, type IconName } from './icon';
+import { everyMinute } from './stallion';
 import css from './nav.module.css';
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
@@ -16,6 +17,7 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
 /** The tour stays on one page, so it says which screen it shows (`at`). */
 export function Nav({ badge, at }: { badge: ReactNode; at?: string }) {
   const here = usePathname(), path = at ?? here;
+  useEffect(everyMinute, []);
   // One case lives at /case/…, and belongs to Cases.
   const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href.replace('/cases', '/case'))) ? 'page' : undefined);
   return (
