@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await db.auth.getClaims();
   const { pathname } = request.nextUrl;
-  if (data || pathname === '/login' || pathname.startsWith('/auth/')) return response;
+  if (data || pathname === '/login' || pathname === '/awake' || pathname.startsWith('/auth/')) return response;
   return NextResponse.redirect(new URL('/login', request.url));
 }
 

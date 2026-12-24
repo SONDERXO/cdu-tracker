@@ -38,6 +38,14 @@ The login page has two practice students in development, so Google sign-in is op
 | `lib` | The logic, its tests, and `cases.ts`, which reads the database |
 | `supabase` | The database: migrations, access rules, tests and practice data |
 
+## The live site
+
+https://cdu-tracker.vercel.app. Every push to `main` updates it, through Vercel. The database does not follow by itself: after adding a migration, run `npx supabase db push --remote=<project ref>` before you push the code.
+
+Never run `npx supabase config push` from this folder. `config.jsonc` is for a local Supabase, and would open email sign-in and break Google sign-in on the live site.
+
+`/awake` asks the database something three times a day, because a free Supabase project pauses when nobody uses it.
+
 ## Privacy
 
 Never put real patient or student data in this repository. Patients are initials only, and all practice data is invented. Keep keys in `.env.local`, which Git ignores.
