@@ -4,3 +4,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 .claude/settings.local.json
+/CLAUDE.md
+/AGENTS.md
+/DESIGN.md
