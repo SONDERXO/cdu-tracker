@@ -33,11 +33,8 @@ export default async function Settings() {
           <div><h2>Your Excel tracker</h2><p>Copy your cases from the UPSILON case&nbsp;tracker.</p></div>
           <Link href="/settings/excel" className="btn outline">Bring in my Excel file</Link>
         </section>
-        <section className={`tile ${css.pad} ${css.wide}`}>
-          <div><h2>Privacy</h2><p>What we keep about you, and who can see&nbsp;it.</p></div>
-          <Link href="/privacy" className="btn outline">See what we keep</Link>
-        </section>
       </div>
+      <Link href="/privacy" className={css.privacy}>What we keep about&nbsp;you</Link>
     </>
   );
 }
