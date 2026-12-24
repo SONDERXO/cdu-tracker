@@ -4,6 +4,7 @@ import type { Item } from '@/lib/cases';
 import { AREAS } from '@/lib/duty';
 import { left, nextStep } from '@/lib/progress';
 import { clock, timeLeft } from '@/lib/time';
+import { goal } from '@/lib/voice';
 import { Blocks } from './cases';
 import { Icon } from '@/components/shared/icon';
 import css from './cases.module.css';
@@ -58,6 +59,5 @@ function words(step: ReturnType<typeof nextStep<Item>>) {
     return { title: `Get your ${name} signed`, text: timeLeft(due, now).late ? 'The 24\u00a0hours are over. Get it signed\u00a0anyway.' : `You have until ${clock(due, now)}.`, href: `/case/${entry.id}`, label: 'Open the case' };
   }
   if (entry) return { title: `${state === 'returned' ? 'Fix' : 'Finish'} your ${name}`, text: state === 'returned' ? 'Your teacher sent it\u00a0back.' : 'Some details are still\u00a0missing.', href: `/case/${entry.id}/edit`, label: 'Open the case' };
-  const text = !item.done ? 'A good one to start\u00a0with.' : left(item) === 1 ? 'One more and it is\u00a0complete.' : `${left(item)} more and it is\u00a0complete.`;
-  return { title: item.name, text, href: `/log?for=${item.id}`, label: 'Log it' };
+  return { title: item.name, text: goal(item), href: `/log?for=${item.id}`, label: 'Log it' };
 }

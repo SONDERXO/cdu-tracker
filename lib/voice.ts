@@ -27,6 +27,10 @@ export function casesLine(rows: { name: string; done: number; required: number }
   return 'Finished one? Log it before you\u00a0forget.';
 }
 
+/** How far a requirement still is from complete. */
+export const goal = (r: { done: number; required: number }) =>
+  !r.done ? 'A good one to start\u00a0with.' : left(r) === 1 ? 'One more and it is\u00a0complete.' : `${left(r)} more and it is\u00a0complete.`;
+
 /** What comes first on the to-do list. */
 export function todoLine(todos: { day: string | null; done: boolean }[], today: string) {
   const open = todos.filter((t) => !t.done), days = open.flatMap((t) => t.day ?? []).sort(), [first] = days;

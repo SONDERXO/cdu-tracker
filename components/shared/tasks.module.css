@@ -20,6 +20,11 @@
 .quiet .track { background: var(--pale); }
 .quiet .track span { background: var(--link); }
 
+/* The next case, when nothing waits for the student. */
+.next { background: var(--blue); }
+.next .say p { color: inherit; }
+.next .track { background: rgb(255 255 255 / 0.3); }
+
 .small { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-5); padding: var(--space-6); }
 .small > div { max-width: 100%; }
 .small p, .signed p { margin-top: var(--space-2); color: var(--grey); }

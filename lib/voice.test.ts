@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { casesLine, caughtUp, fed, greeting, hungry, logLine, todoLine } from './voice.ts';
+import { casesLine, caughtUp, fed, goal, greeting, hungry, logLine, todoLine } from './voice.ts';
 
 const at = (hour: string) => Date.parse(`2027-01-13T${hour}:00+08:00`);
 
@@ -17,6 +17,12 @@ test('at night the site sends people to bed, by day it feeds them', () => {
   assert.match(caughtUp(at('13:00')), /eat/);
   assert.match(logLine(at('02:00')), /sleep/);
   assert.match(logLine(at('13:00')), /Pick one/);
+});
+
+test('the next case says how far it still is', () => {
+  assert.match(goal({ done: 0, required: 3 }), /start/);
+  assert.match(goal({ done: 1, required: 3 }), /^2 more/);
+  assert.match(goal({ done: 2, required: 3 }), /^One more/);
 });
 
 test('the PRC line follows the progress, and names the last case', () => {

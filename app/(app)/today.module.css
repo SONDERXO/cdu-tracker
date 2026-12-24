@@ -5,7 +5,6 @@
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .head > div { min-width: 0; }
 .play { flex: none; }
-.log { margin-top: var(--space-6); }
 
 .wait > span { display: block; border-radius: var(--round-xl); background: var(--mist); animation: breathe 1.4s ease-in-out infinite alternate; }
 .wait > .title { width: min(360px, 80%); height: 60px; border-radius: var(--round-m); }
