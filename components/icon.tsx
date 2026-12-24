@@ -1,3 +1,5 @@
+import type { SVGProps } from 'react';
+
 const PATHS = {
   today: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
   todo: <path d="M4 7l1.8 1.8L9 5.5M12.5 7H20M4 16.5l1.8 1.8L9 15M12.5 16.5H20" />,
@@ -24,6 +26,14 @@ export function Icon({ name, size = 22, weight = 2.2 }: { name: IconName; size?:
     </svg>
   );
 }
+
+export const Apple = (props: SVGProps<SVGSVGElement>) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 8.2C9.4 6 3.2 6.6 3.2 13.2C3.2 18 6.6 22 9.4 22C10.6 22 11 21.4 12 21.4S13.4 22 14.6 22C17.4 22 20.8 18 20.8 13.2C20.8 6.6 14.6 6 12 8.2Z" />
+    <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M12 8C12 5.8 11.4 4 10 2.6" />
+    <path d="M12.8 5.4C13.8 2.8 16.8 2 19.2 3C18 5.4 15.4 6.4 12.8 5.4Z" />
+  </svg>
+);
 
 const EYE = 'M66 36.4C69.6 35.2 73.4 37 74.6 40.8C70.8 41.8 67.2 40.2 66 36.4Z';
 const from = (transformOrigin: string) => ({ transformOrigin });

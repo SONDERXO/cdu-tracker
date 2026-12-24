@@ -1,16 +1,21 @@
-/* Sizes in cqw and cqh are parts of the field, the same as in lib/apples.ts. `--rest` is the height of everything else on the page, so the field ends where the menu does. */
-.field { --size: 210px; --rest: 340px; container-type: size; position: relative; height: clamp(360px, var(--screen) - var(--rest), 720px); border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
+/* Sizes in cqw and cqh are parts of the field, the same as in lib/apples.ts. `--rest` is the height of everything else on the page, so the field ends where the menu does. A page with less on it gives `--more`. */
+.game { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: var(--space-4); }
+.field { --size: 116px; --rest: 340px; container-type: size; position: relative; height: clamp(360px, var(--screen) - var(--rest) + var(--more, 0px), 760px); border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
 .field :focus-visible { outline-color: var(--white); }
 .field[data-on] { touch-action: none; user-select: none; }
 
-/* `--x` is where the mouth is. Like in the menu, the edge cuts off the neck. */
-.stallion { position: absolute; left: calc(var(--size) * -0.9); bottom: calc(var(--size) * -0.09); width: var(--size); height: var(--size); transform: translateX(calc(var(--x) * 100cqw)); transition: transform var(--slow) var(--ease); }
-.field[data-on] .stallion { transition: none; }
-.apple { position: absolute; top: -23px; left: -23px; width: 46px; height: 46px; color: var(--on-navy); transform: translate(calc(var(--x) * 100cqw), calc(var(--y) * 100cqh)); }
-.crumbs { position: absolute; top: 64%; left: 92%; width: 6px; height: 6px; border-radius: 50%; color: var(--on-navy); opacity: 0; animation: crunch 380ms var(--ease); }
-@keyframes crunch { from { opacity: 1; box-shadow: 0 0, 0 0, 0 0, 0 0, 0 0; } 60% { opacity: 1; } to { opacity: 0; box-shadow: -26px -20px, -6px -34px, 18px -26px, 26px -2px, 14px 16px; } }
+/* `--x` is the middle of the horse. It hops as far as it goes, not by the clock, so it stands still when the student does. */
+.horse { position: absolute; bottom: 0; left: calc(var(--size) / -2); width: var(--size); transform: translateX(calc(var(--x) * 100cqw)); transition: transform var(--slow) var(--ease); }
+.field[data-on] .horse { transition: none; }
+.horse > svg:first-child { width: 100%; height: auto; transform: translateY(calc(max(var(--hop), var(--hop) * -1) * -9px)) rotate(calc(var(--hop) * 6deg)) scaleX(var(--way)); }
+@media (prefers-reduced-motion: reduce) { .horse > svg:first-child { transform: scaleX(var(--way)); } }
+.load, .into, .apple { color: var(--on-navy); }
+.apple { position: absolute; top: -21px; left: -21px; width: 42px; height: 42px; transform: translate(calc(var(--x) * 100cqw), calc(var(--y) * 100cqh)); }
+/* A caught apple slides into the basket, which is behind the middle. */
+.into { position: absolute; top: 0; left: calc(50% - 21px); width: 42px; height: 42px; opacity: 0; animation: into 200ms var(--ease); }
+@keyframes into { from { opacity: 1; transform: translate(calc(var(--from) * 100cqw), -12px); } to { opacity: 1; transform: translate(calc(var(--way) * var(--size) * -0.14), 4px) scale(0.5); } }
 
-.words { position: relative; display: grid; justify-items: start; gap: var(--space-5); max-width: 56cqw; padding: max(var(--space-6), var(--space-7)); }
+.words { position: relative; display: grid; justify-items: start; gap: var(--space-5); padding: max(var(--space-6), var(--space-7)); }
 .words h2 { font-size: var(--title-m); }
 .words div p { max-width: 24em; margin-top: var(--space-3); }
 .whole { white-space: nowrap; }
@@ -22,13 +27,27 @@
 .left svg { width: 26px; height: 26px; }
 .left .lost { opacity: 0.35; }
 
+.board { padding: var(--space-6) var(--space-5) var(--space-5); }
+.board h2 { padding: 0 var(--space-3); }
+.board > p { margin: var(--space-3) var(--space-3) 0; color: var(--grey); font-size: var(--text-s); }
+.board ol { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.board li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); min-height: 46px; padding: 0 var(--space-3); border-radius: var(--round-s); font-variant-numeric: tabular-nums; }
+.board li > :first-child { color: var(--grey); }
+.board li > :last-child { font-weight: 600; }
+.board b { font-weight: 400; overflow-wrap: anywhere; }
+.board .me { background: var(--pale); }
+.board .me > * { color: var(--ink); font-weight: 600; }
+
 @media (min-width: 901px) and (max-height: 840px) { .field { --rest: 256px; } }
 @media (max-width: 900px) { .field { --rest: 402px; } }
+@media (max-width: 760px) {
+  .game { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .field { --size: 100px; }
+}
 @media (max-width: 640px) {
-  .field { --size: 170px; }
-  .field:not([data-on]) .apple ~ .apple { display: none; } /* the words are there */
-  .words { max-width: none; padding: var(--space-5); }
+  .words { padding: var(--space-5); }
   .field[data-on] .words { padding: var(--space-4); }
   .score { top: var(--space-4); left: var(--space-5); }
 }
+@container (max-height: 440px) { .field:not([data-on]) > :is(.apple, .horse) { display: none; } } /* no room beside the words */
 @media (max-width: 380px) { .score span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

@@ -140,6 +140,11 @@ export async function tickTodo(id: string, done: boolean): Promise<string | null
   return finish(error, data);
 }
 
+/** The apple game. Only a new best changes anything. */
+export async function saveScore(score: number): Promise<string | null> {
+  return finish((await (await connect()).rpc('save_score', { score })).error);
+}
+
 export async function deleteTodo(id: string): Promise<string | null> {
   return finish((await (await connect()).from('todos').delete().eq('id', id)).error);
 }

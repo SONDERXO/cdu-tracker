@@ -18,8 +18,8 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
 export function Nav({ badge, at }: { badge: ReactNode; at?: string }) {
   const here = usePathname(), path = at ?? here;
   useEffect(neighNowAndThen, []);
-  // One case lives at /case/…, and belongs to Cases.
-  const current = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href.replace('/cases', '/case'))) ? 'page' : undefined);
+  // One case lives at /case/…, and belongs to Cases. The game belongs to Today.
+  const current = (href: string) => ((href === '/' ? path === '/' || path === '/play' : path.startsWith(href.replace('/cases', '/case'))) ? 'page' : undefined);
   return (
     <header className={css.side}>
       <div className={css.top}>

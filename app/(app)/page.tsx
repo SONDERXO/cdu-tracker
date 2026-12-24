@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppleGame } from '@/components/apples';
-import { Icon } from '@/components/icon';
+import { Apple, Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
 import { TodoTile } from '@/components/todos';
 import tasksCss from '@/components/tasks.module.css';
-import { getBoard, getDuties, getToday } from '@/lib/cases';
+import { getBoard, getDuties, getScores, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { AREAS, headline, needs, plus, soon, withShift } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
@@ -29,11 +29,16 @@ export default async function Today() {
 
   return (
     <>
-      <h1 aria-live="polite">{n || 'Nothing'}{n ? `\u00a0thing${n > 1 ? 's' : ''}` : ''} to&nbsp;do.</h1>
-      <p className="lead">{greeting(first, now)} {hint}</p>
+      <div className={css.head}>
+        <div>
+          <h1 aria-live="polite">{n || 'Nothing'}{n ? `\u00a0thing${n > 1 ? 's' : ''}` : ''} to&nbsp;do.</h1>
+          <p className="lead">{greeting(first, now)} {hint}</p>
+        </div>
+        {!empty && <Link href="/play" prefetch={false} className={`btn outline ${css.play}`}><Apple width="24" height="24" /><span>Play<span className="hidden"> the apple game</span></span></Link>}
+      </div>
       {!n && <Link href="/log" className={`btn solid ${css.log}`}>Log a case</Link>}
       <div className={css.list}>
-        {empty && <AppleGame line={hungry(now)} />}
+        {empty && <AppleGame line={hungry(now)} scores={await getScores()} />}
         {toSign.map((t) => <SignTask key={t.id} task={t} now={now} quiet={t.id !== open[0]?.id} link />)}
         {days.map((day) => {
           const { area, shift } = plan[day], need = needs(area, board), more = need.length - 3;

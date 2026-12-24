@@ -75,6 +75,13 @@ export const getDuties = async (): Promise<Plan> =>
 export const getDue = cache(async (): Promise<Record<string, string>> =>
   Object.fromEntries(need<{ requirement_id: string; day: string }[]>(await (await connect()).from('due_dates').select('requirement_id, day')).map((d) => [d.requirement_id, d.day])));
 
+export type Score = { place: number; name: string; best: number; me: boolean };
+/** The highest scores of the apple game, or null: a list that does not load is no reason to lose the page. */
+export async function getScores(): Promise<Score[] | null> {
+  await getStudent(); // sends everyone else away
+  return (await (await connect()).rpc('top_scores')).data;
+}
+
 export type Todo = { id: string; text: string; day: string | null; done: boolean };
 /** The student's own to-dos: the open ones and what was ticked today, the nearest date first. */
 export const getTodos = cache(async (): Promise<Todo[]> =>

@@ -1,6 +1,13 @@
 .list { display: grid; gap: var(--space-4); margin-top: var(--space-7); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .two > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* The small way into the game. On a phone only the apple shows. */
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.head > div { min-width: 0; }
+
+.play { flex: none; }
+.break { --more: 36px; }
+@media (max-width: 900px) { .break { --more: 64px; } }
 .log { margin-top: var(--space-6); }
 
 .wait > span { display: block; border-radius: var(--round-xl); background: var(--mist); animation: breathe 1.4s ease-in-out infinite alternate; }
@@ -13,6 +20,8 @@
 
 @media (max-width: 640px) {
   .list { margin-top: 28px; }
+  .play { width: var(--tap); padding: 0; }
+  .play > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .list, .two { gap: var(--space-3); }
   .two { grid-template-columns: minmax(0, 1fr); }
   .wait .hero { height: 370px; }
