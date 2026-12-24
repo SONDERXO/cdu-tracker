@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useOptimistic, useState, useTransition, type ReactNode } from 'react';
 import { deleteCase, saveCase, tickTopic } from '@/app/actions';
 import type { Item } from '@/lib/cases';
-import { confetti } from './confetti';
-import { useSave } from './hooks';
-import { Icon } from './icon';
-import { Problem } from './tasks';
+import { confetti } from '@/components/shared/confetti';
+import { useSave } from '@/components/shared/hooks';
+import { Icon } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
 import css from './cases.module.css';
 
 /** For work with nothing to fill in, such as a case study. */

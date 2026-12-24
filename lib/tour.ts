@@ -1,7 +1,7 @@
 /** What a student tries in the tour, in this order. */
 export const TASKS = ['log', 'sign', 'todo', 'duty'] as const;
 export type Task = (typeof TASKS)[number];
-/** What to press next. components/tour.tsx knows where each one is. */
+/** What to press next. components/tour/tour.tsx knows where each one is. */
 export type Press = 'log' | 'save' | 'today' | 'sign' | 'todo' | 'idea' | 'tick' | 'duty' | 'plan' | 'finish';
 /** The big line, the sentence under it, what to press, and the words on that button. */
 type Step = { line: string; how: string; press: Press; name?: string };

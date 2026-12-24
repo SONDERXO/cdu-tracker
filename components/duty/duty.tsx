@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
-import { useActions } from './actions';
-import { useSave } from './hooks';
-import { Icon, type IconName } from './icon';
-import { Problem } from './tasks';
-import cases from './cases.module.css';
+import { useActions } from '@/components/shared/actions';
+import { useSave } from '@/components/shared/hooks';
+import { Icon, type IconName } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
+import cases from '@/components/cases/cases.module.css';
 import css from './duty.module.css';
 
 const CODES = Object.keys(AREAS) as Area[];

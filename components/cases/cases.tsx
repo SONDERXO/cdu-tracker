@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Item } from '@/lib/cases';
 import { needsDetails, stateOf, type Entry, type State } from '@/lib/progress';
 import { shortDate } from '@/lib/time';
-import { Icon, type IconName } from './icon';
+import { Icon, type IconName } from '@/components/shared/icon';
 import css from './cases.module.css';
 
 const LOOK: Record<State, { word: string; icon: IconName; style: string }> = {

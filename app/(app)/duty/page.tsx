@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DutyPlan } from '@/components/duty';
+import { DutyPlan } from '@/components/duty/duty';
 import { getBoard, getDuties } from '@/lib/cases';
 import { AREAS, needs, type Area, type Need } from '@/lib/duty';
 import { dayOf } from '@/lib/time';

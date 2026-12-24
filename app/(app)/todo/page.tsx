@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Todos, type Line } from '@/components/todos';
+import { Todos, type Line } from '@/components/todos/todos';
 import { getBoard, getDue, getTodos } from '@/lib/cases';
 import { dated } from '@/lib/due';
 import { dayOf } from '@/lib/time';

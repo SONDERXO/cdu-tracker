@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { setDue } from '@/app/actions';
 import { dueLine } from '@/lib/due';
-import { useSave } from './hooks';
-import { Problem } from './tasks';
+import { useSave } from '@/components/shared/hooks';
+import { Problem } from '@/components/shared/tasks';
 import css from './cases.module.css';
 
 /** Saves as soon as the date is complete. An empty field takes the due date away. */

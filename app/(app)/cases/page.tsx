@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Switch } from '@/components/cases';
-import css from '@/components/cases.module.css';
+import { Switch } from '@/components/cases/cases';
+import css from '@/components/cases/cases.module.css';
 import { getBoard, getDue } from '@/lib/cases';
 import { dueShort } from '@/lib/due';
 import { left, percent } from '@/lib/progress';

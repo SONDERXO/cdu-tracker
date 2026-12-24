@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { Front, NotStudent, SignIn } from '@/components/front';
+import { Front, NotStudent, SignIn } from '@/components/login/front';
 import { getAccount } from '@/lib/cases';
 
 export const metadata: Metadata = { title: 'Sign in' };

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Back } from '@/components/cases';
-import { CaseForm } from '@/components/log';
-import css from '@/components/log.module.css';
+import { Back } from '@/components/cases/cases';
+import { CaseForm } from '@/components/log/log';
+import css from '@/components/log/log.module.css';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
 
 export const metadata: Metadata = { title: 'Edit a case' };

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { AppleGame } from '@/components/apples';
-import { Back } from '@/components/cases';
+import { AppleGame } from '@/components/play/apples';
+import { Back } from '@/components/cases/cases';
 import { getScores } from '@/lib/cases';
 import { hungry } from '@/lib/voice';
 import css from '../today.module.css';

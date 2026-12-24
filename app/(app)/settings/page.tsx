@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { signOut } from '@/app/actions';
-import { LookPicker } from '@/components/look';
-import css from '@/components/look.module.css';
+import { LookPicker } from '@/components/settings/look';
+import css from '@/components/settings/look.module.css';
 import { getStudent } from '@/lib/cases';
 
 export const metadata: Metadata = { title: 'Settings' };

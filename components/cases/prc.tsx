@@ -5,7 +5,7 @@ import { AREAS } from '@/lib/duty';
 import { left, nextStep } from '@/lib/progress';
 import { clock, timeLeft } from '@/lib/time';
 import { Blocks } from './cases';
-import { Icon } from './icon';
+import { Icon } from '@/components/shared/icon';
 import css from './cases.module.css';
 
 /** What to do next, and the cases of each room. The tour shows it too, with one room. */

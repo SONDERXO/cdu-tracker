@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { Tour } from '@/components/tour';
-import css from '@/components/tour.module.css';
+import { Tour } from '@/components/tour/tour';
+import css from '@/components/tour/tour.module.css';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
 import { needsSignature } from '@/lib/progress';
 

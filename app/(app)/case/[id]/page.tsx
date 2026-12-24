@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Back } from '@/components/cases';
-import css from '@/components/cases.module.css';
-import { DeleteCase } from '@/components/finish';
-import { Icon } from '@/components/icon';
-import { SignTask } from '@/components/tasks';
+import { Back } from '@/components/cases/cases';
+import css from '@/components/cases/cases.module.css';
+import { DeleteCase } from '@/components/cases/finish';
+import { Icon } from '@/components/shared/icon';
+import { SignTask } from '@/components/shared/tasks';
 import { getBoard, getFields, getStudent } from '@/lib/cases';
 import { needsDetails, stateOf } from '@/lib/progress';
 import { moment, shortDate } from '@/lib/time';

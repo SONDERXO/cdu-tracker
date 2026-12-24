@@ -5,10 +5,10 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { importCases, undoImport } from '@/app/actions';
 import { findRows, readCounts, readRows, sameName, toAdd, type Row } from '@/lib/tracker';
 import { readSheets } from '@/lib/xlsx';
-import { useFocusOnChange, useSave } from './hooks';
-import { Icon } from './icon';
-import { Problem } from './tasks';
-import cases from './cases.module.css';
+import { useFocusOnChange, useSave } from '@/components/shared/hooks';
+import { Icon } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
+import cases from '@/components/cases/cases.module.css';
 import css from './excel.module.css';
 
 type Item = { id: string; name: string; track: string; required: number; entries: string[] };

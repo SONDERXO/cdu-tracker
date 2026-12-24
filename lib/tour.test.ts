@@ -25,5 +25,5 @@ test('on another screen the big line says what that screen is for, and the next 
 });
 
 test('the screens of the tour save only through useActions, so practice never reaches the database', () => {
-  for (const file of ['log', 'tasks', 'todos', 'duty', 'prc', 'cases', 'nav']) assert.ok(!readFileSync(`components/${file}.tsx`, 'utf8').includes('@/app/actions'), file);
+  for (const file of ['log/log', 'shared/tasks', 'todos/todos', 'duty/duty', 'cases/prc', 'cases/cases', 'shared/nav']) assert.ok(!readFileSync(`components/${file}.tsx`, 'utf8').includes('@/app/actions'), file);
 });

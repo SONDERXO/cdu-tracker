@@ -3,9 +3,9 @@
 import { useOptimistic } from 'react';
 import { setLook } from '@/app/actions';
 import type { Color } from '@/lib/cases';
-import { useSave } from './hooks';
-import { Icon } from './icon';
-import { Problem } from './tasks';
+import { useSave } from '@/components/shared/hooks';
+import { Icon } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
 import css from './look.module.css';
 
 const COLORS: [Color, string][] = [['blue', '#1A5AE0'], ['teal', '#0B7A75'], ['green', '#1F7A3D'], ['berry', '#B0235F'], ['rust', '#B4470F'], ['slate', '#3B4A63']];

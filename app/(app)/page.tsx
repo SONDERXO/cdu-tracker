@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Apple, Icon } from '@/components/icon';
-import { SignTask } from '@/components/tasks';
-import { TodoTile } from '@/components/todos';
-import tasksCss from '@/components/tasks.module.css';
+import { Apple, Icon } from '@/components/shared/icon';
+import { SignTask } from '@/components/shared/tasks';
+import { TodoTile } from '@/components/todos/todos';
+import tasksCss from '@/components/shared/tasks.module.css';
 import { getBoard, getDuties, getStudent, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { AREAS, headline, needs, plus, soon, withShift } from '@/lib/duty';

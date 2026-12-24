@@ -7,13 +7,13 @@ import type { Todo } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { dayOf } from '@/lib/time';
 import { quickDays, sections, shortDay } from '@/lib/todo';
-import { useActions } from './actions';
-import { confetti } from './confetti';
-import { useGlide, useNow, useSave } from './hooks';
-import { Icon } from './icon';
-import { Problem } from './tasks';
+import { useActions } from '@/components/shared/actions';
+import { confetti } from '@/components/shared/confetti';
+import { useGlide, useNow, useSave } from '@/components/shared/hooks';
+import { Icon } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
 import css from './todos.module.css';
-import tasks from './tasks.module.css';
+import tasks from '@/components/shared/tasks.module.css';
 
 /** With `href` it is work for the College, which is finished on its own page. */
 export type Line = Todo & { href?: string };

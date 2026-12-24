@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { CaseForm } from '@/components/log';
+import { CaseForm } from '@/components/log/log';
 import { getBoard, getDuties, getFields, getStudent } from '@/lib/cases';
 import { AREAS, quick } from '@/lib/duty';
 import { lastUsed } from '@/lib/progress';

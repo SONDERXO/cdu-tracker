@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-import { Nav } from '@/components/nav';
-import navCss from '@/components/nav.module.css';
+import { Nav } from '@/components/shared/nav';
+import navCss from '@/components/shared/nav.module.css';
 import { getAccount, getToday } from '@/lib/cases';
 
 /** The number beside "Today". The menu still works when it cannot load. */

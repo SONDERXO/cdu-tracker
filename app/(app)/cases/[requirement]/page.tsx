@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Back, Blocks } from '@/components/cases';
-import css from '@/components/cases.module.css';
-import { DueDate } from '@/components/due';
-import { Reading, SaveDone } from '@/components/finish';
+import { Back, Blocks } from '@/components/cases/cases';
+import css from '@/components/cases/cases.module.css';
+import { DueDate } from '@/components/cases/due';
+import { Reading, SaveDone } from '@/components/cases/finish';
 import { getBoard, getDue, getTicks } from '@/lib/cases';
 import { left } from '@/lib/progress';
 import { dayOf } from '@/lib/time';

@@ -5,10 +5,10 @@ import { useId, useState } from 'react';
 import type { Field, Item } from '@/lib/cases';
 import { needsSignature, type Entry } from '@/lib/progress';
 import { clock, dayOf, instant, timeLeft, timeOf } from '@/lib/time';
-import { useActions } from './actions';
-import { useNow, useSave } from './hooks';
-import { Icon } from './icon';
-import { Problem } from './tasks';
+import { useActions } from '@/components/shared/actions';
+import { useNow, useSave } from '@/components/shared/hooks';
+import { Icon } from '@/components/shared/icon';
+import { Problem } from '@/components/shared/tasks';
 import css from './log.module.css';
 
 const SHORT: Record<string, string> = { 'Normal spontaneous vaginal delivery': 'Vaginal', 'Cesarean section': 'Cesarean' };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Switch } from '@/components/cases';
-import css from '@/components/cases.module.css';
-import { PrcBoard } from '@/components/prc';
+import { Switch } from '@/components/cases/cases';
+import css from '@/components/cases/cases.module.css';
+import { PrcBoard } from '@/components/cases/prc';
 import { getBoard } from '@/lib/cases';
 import { left, percent } from '@/lib/progress';
 import { casesLine } from '@/lib/voice';

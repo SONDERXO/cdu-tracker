@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { practice, signIn, signOut } from '@/app/actions';
-import { useSave } from './hooks';
-import { Stallion } from './icon';
+import { useSave } from '@/components/shared/hooks';
+import { Stallion } from '@/components/shared/icon';
 import css from './front.module.css';
 
 export function Front({ children }: { children: ReactNode }) {

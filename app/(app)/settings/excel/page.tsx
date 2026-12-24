@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { Back } from '@/components/cases';
-import { ExcelImport } from '@/components/excel';
+import { Back } from '@/components/cases/cases';
+import { ExcelImport } from '@/components/settings/excel';
 import { getBoard, getStudent } from '@/lib/cases';
 
 export const metadata: Metadata = { title: 'Bring in your Excel file' };

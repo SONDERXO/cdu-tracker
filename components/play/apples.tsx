@@ -5,10 +5,10 @@ import { saveScore } from '@/app/actions';
 import { MISSES, START, step } from '@/lib/apples';
 import type { Score } from '@/lib/cases';
 import { fed } from '@/lib/voice';
-import { useSave } from './hooks';
-import { Apple } from './icon';
-import { happy } from './stallion';
-import { Problem } from './tasks';
+import { useSave } from '@/components/shared/hooks';
+import { Apple } from '@/components/shared/icon';
+import { happy } from '@/components/shared/stallion';
+import { Problem } from '@/components/shared/tasks';
 import css from './apples.module.css';
 
 /** The horse is from Font Awesome Free 6.7.2 (fontawesome.com), license CC BY 4.0. The basket is ours, and fills up with the first three apples. */
