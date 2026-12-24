@@ -76,9 +76,10 @@ export function Todos({ lines, now }: { lines: Line[]; now: number }) {
 function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClose?: () => void }) {
   const { saving, error, save } = useSave();
   const { deleteTodo, saveTodo } = useActions();
-  const form = useRef<HTMLFormElement>(null), date = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null), date = useRef<HTMLInputElement>(null), other = useRef<HTMLInputElement>(null);
   const quick = quickDays(today), chosen = quick.find(([, day]) => day === (todo?.day ?? ''))?.[0];
-  const [pick, setPick] = useState(!chosen);
+  const [pick, setPick] = useState(!chosen), [day, setDay] = useState(chosen ? '' : todo?.day ?? '');
+  const pickDate = () => { other.current!.checked = true; setPick(true); };
   const [open, setOpen] = useState(false); // on a phone, the dates show once the student starts typing
 
   // On a phone the words would open the keyboard on top of the dates.
@@ -97,6 +98,7 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
           if (onClose) return onClose();
           form.current?.reset();
           setPick(false);
+          setDay('');
           form.current?.querySelector('input')?.focus();
         });
       }}>
@@ -108,12 +110,13 @@ function TodoForm({ todo, today, onClose }: { todo?: Todo; today: string; onClos
         {quick.map(([label, day]) => (
           <label key={label}><input type="radio" name="when" value={day} defaultChecked={label === chosen} onChange={() => setPick(false)} />{label}{day && <span><i>{shortDay(day).slice(0, 5)}</i>{shortDay(day).slice(5)}</span>}</label>
         ))}
-        <div className={css.pick}>
-          {/* A tap opens the calendar at once. Arrow keys only choose, so they never open it by surprise. */}
+        <div className={css.pick} data-on={pick || undefined}>
+          {/* A click opens the calendar at once. Arrow keys only choose, so they never open it by surprise.
+              On a touch screen the date field lies on top, unseen, and the words show the date: an iPhone draws an empty field as a blank box. */}
           <label onClick={(e) => { if (!e.detail || pick) return; flushSync(() => setPick(true)); try { date.current!.showPicker(); } catch { /* an older browser: the field is there to tap */ } }}>
-            <input type="radio" name="when" value="" defaultChecked={!chosen} onChange={() => setPick(true)} />Pick a date<Icon name="duty" size={20} />
+            <input ref={other} type="radio" name="when" value="" defaultChecked={!chosen} onChange={() => setPick(true)} />{pick && day ? shortDay(day) : 'Pick a date'}<Icon name="duty" size={20} />
           </label>
-          <input ref={date} type="date" name="day" aria-label="Date" min={today} required disabled={!pick} defaultValue={chosen ? undefined : todo?.day ?? undefined} />
+          <input ref={date} type="date" name="day" aria-label="Date" min={today} required defaultValue={chosen ? '' : todo?.day ?? ''} onFocus={pickDate} onClick={pickDate} onChange={(e) => setDay(e.target.value)} />
         </div>
       </fieldset>
       <div className={css.act}>
