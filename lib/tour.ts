@@ -21,8 +21,8 @@ export function guide(done: Record<Task, boolean>, at: string, { listed, plannin
       ? step('Only the date and the time are needed.', 'save', 'Save case')
       : step('Pretend you just helped with a delivery.', 'log', 'Log a case');
     case 'sign': return at === '/'
-      ? step('Pretend the nurse just signed it.', 'sign', 'It’s signed')
-      : step('Ask the nurse on duty within 24 hours.', 'today', 'Today', after('/cases', 'Saved. Now get it signed.'));
+      ? step('Pretend your CI just signed it.', 'sign', 'It’s signed')
+      : step('Ask your Clinical Instructor (CI) within 24 hours.', 'today', 'Today', after('/cases', 'Saved. Now get it signed.'));
     case 'todo': return at !== '/todo'
       ? step('Next, your own list.', 'todo', 'To-do', after('/', 'That one counts.'))
       : listed ? step('Press the box in front of it.', 'tick', undefined, 'Now check it off.') : step('Write something down, or tap an idea.', 'idea');

@@ -50,7 +50,7 @@ export function SignTask({ task, now, quiet = false, link = false }: { task: Cas
         <h2>Get your {task.name}&nbsp;signed</h2>
         {left.late
           ? <p>The 24&nbsp;hours are over.<br />Get it signed anyway, then your teacher decides if it&nbsp;counts.</p>
-          : <p>Ask the nurse on duty.<br />After 24&nbsp;hours the case may not&nbsp;count.</p>}
+          : <p>Ask your Clinical Instructor (CI).<br />After 24&nbsp;hours the case may not&nbsp;count.</p>}
       </div>
       <div className={css.time}>
         <p><strong>{left.n}</strong> <span>{left.unit} left{!left.late && <>,<br />until {clock(task.due, time)}</>}</span></p>
