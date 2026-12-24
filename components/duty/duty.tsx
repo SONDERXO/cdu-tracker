@@ -37,7 +37,8 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
     const { [day]: old, ...rest } = draft;
     setDraft(same(old, duty) ? rest : { ...rest, [day]: duty });
   };
-  const start = <button type="button" autoFocus={planned} className={`btn ${next ? 'outline' : 'white'}`} onClick={() => { setDraft(plan); setPlanned(true); }}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
+  const plans = () => { setDraft(plan); setPlanned(true); };
+  const start = <button type="button" autoFocus={planned} className={`btn ${next ? 'outline' : 'white'}`} onClick={plans}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
   const used = days.flatMap((day) => plan[day] ?? []);
   const planning = !!draft;
   useEffect(() => { onPlan?.(planning); }, [planning]);
@@ -86,7 +87,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
           {!draft && next && start}
         </div>
       )}
-      {!onPlan && draft && <p className="lead">Pick where and when, then tap your days. Tap again to remove&nbsp;one.</p>}
+      {!onPlan && draft && <p className="lead">Pick the place, the hospital and the shift, then tap your days. Tap again to remove&nbsp;one.</p>}
       {draft ? (
         <div className={`${css.plan} ${css.adding}`}>
           <section className={css.info}>
@@ -120,7 +121,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
       ) : chosen ? (
         <div className={css.plan}>
           {calendar}
-          <section className={css.info}><Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} /></section>
+          <section className={css.info}><Info day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} onAdd={() => { setDuty(plan[chosen]); setOthers(false); plans(); }} /></section>
         </div>
       ) : (
         // The panel stands where it is while planning, so nothing jumps. On a phone its button shows without scrolling.
@@ -137,11 +138,13 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
   );
 }
 
-function Info({ day, duty: { area, shift, hospital }, need }: { day: string; duty: Duty; need: Need[] }) {
+/** The chosen day. `onAdd` starts planning with the same place and shift, so only the hospital is left to pick. */
+function Info({ day, duty: { area, shift, hospital }, need, onAdd }: { day: string; duty: Duty; need: Need[]; onAdd: () => void }) {
   const { name, course, code, bring } = AREAS[area], more = need.length - SHOWN;
   return (
     <>
-      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{hospital && <>{hospital}<br /></>}{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {SHIFTS[shift].hours}</p>}</div>
+      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{course} course</p>{hospital && <p className={css.when}><Icon name="place" weight={2.4} />{hospital}</p>}{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {SHIFTS[shift].hours}</p>}</div>
+      {!hospital && <button type="button" className={css.missing} onClick={onAdd}><Icon name="plus" weight={2.8} />Add the hospital</button>}
       <p className={css.still}>{need.length ? 'Still needed' : AREAS[area].ids.length ? 'You have everything from here. Nice\u00a0work.' : 'The requirements of this course are not on the site\u00a0yet.'}</p>
       <ul>
         {need.slice(0, SHOWN).map((n) => <li key={n.id}><Link href={`/cases/${n.id}`}><strong>{n.n}</strong>{n.name}</Link></li>)}

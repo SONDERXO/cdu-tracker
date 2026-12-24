@@ -47,6 +47,10 @@
 .info h2 { font-size: 28px; }
 .info h2 + p { margin-top: var(--space-2); }
 .when { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-weight: 600; }
+.when svg { flex: none; }
+.missing { display: flex; align-items: center; gap: var(--space-2); align-self: flex-start; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: inherit; font-weight: 600; }
+.missing:hover { text-decoration: underline; text-underline-offset: 4px; }
+.missing + .still { margin-top: var(--space-3); }
 .still { margin-top: 28px; font-weight: 600; }
 .info ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .info li a { display: flex; align-items: center; gap: 20px; min-height: 72px; border-top: 1px solid rgb(255 255 255 / 0.34); font-size: 20px; font-weight: 500; line-height: 1.25; }
