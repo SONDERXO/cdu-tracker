@@ -29,7 +29,7 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <ul>
         <li><strong>Other students</strong> never see your cases or your lists. If you play the apple game, they can see your first name, one letter of your last name and your best score.</li>
-        <li><strong>The person who runs the site</strong> can reach the database, to fix problems.</li>
+        <li><strong>The person who runs the site</strong> can reach the database, to fix problems. A copy of it is saved on their own computer every day, in case something gets lost, and deleted after about 30 days.</li>
         <li><strong>Supabase and Vercel</strong> store the data and run the site for us, in Singapore. They may handle technical records in other countries. Google handles the sign-in.</li>
       </ul>
 
@@ -37,7 +37,7 @@ export default function Privacy() {
       <p>Only the ones that keep you signed&nbsp;in.</p>
 
       <h2>Change or delete it</h2>
-      <p>You can change or remove your own cases, duty days, due dates and to-dos on the site at any time. The rest stays as long as you have an account. To get a copy of your data, or to have your account and everything in it deleted, write to the support email that Google shows when you sign&nbsp;in.</p>
+      <p>You can change or remove your own cases, duty days, due dates and to-dos on the site at any time. The rest stays as long as you have an account. To get a copy of your data, or to have your account and everything in it deleted, write to the support email that Google shows when you sign&nbsp;in. The daily copies still have it for about 30&nbsp;days.</p>
 
       <Link href="/settings" className="btn solid">Back to My Case&nbsp;Tracker</Link>
     </main>

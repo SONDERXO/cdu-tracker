@@ -46,6 +46,23 @@ Never run `npx supabase config push` from this folder. `config.jsonc` is for a l
 
 `/awake` asks the database something three times a day, because a free Supabase project pauses when nobody uses it.
 
+## Backups
+
+The Windows task "My Case Tracker backup" runs `scripts/backup.ps1` every day at 12:00, or as soon as the computer is on and online. The copies are in `%LOCALAPPDATA%\cdu-tracker-backups`, for 30 days, with a `log.txt`. A window opens when there is no copy of the last 3 days. The task needs PostgreSQL's `pg_dump` and the password in `.env.hosted`, and it must be made again when this folder moves.
+
+A copy has everyone's cases in it. Never put one in this repository or in a shared folder.
+
+To put a copy back, first run the backup script once more, so nothing newer is lost. A new Supabase project needs `npx supabase db push` first. Then, in Git Bash, with the connection string of the database in `$DB`. **This replaces everything in it:**
+
+```bash
+{
+  echo "begin; set local session_replication_role = replica;"
+  echo "do \$\$ declare t text; begin for t in select format('%I.%I', schemaname, tablename) from pg_tables where schemaname = 'public' loop execute 'delete from ' || t; end loop; end \$\$; delete from auth.identities; delete from auth.users;"
+  pg_restore --data-only --no-owner -f - 2026-12-24-1200.dump
+  echo "commit;"
+} | psql "$DB" -v ON_ERROR_STOP=1
+```
+
 ## Privacy
 
 Never put real patient or student data in this repository. Patients are initials only, and all practice data is invented. Keep keys in `.env.local`, which Git ignores.
