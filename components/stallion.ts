@@ -24,10 +24,10 @@ function play(moves: Moves, duration: number) {
 /** Something is done or signed: it tosses its head twice and smiles. */
 export const happy = () => play(HAPPY, 1900);
 
-/** Every minute it neighs, without sound. Not in a hidden tab, and never in the middle of being happy. */
-export function everyMinute() {
+/** Every 15 seconds it neighs, without sound. Not in a hidden tab, and never in the middle of being happy. */
+export function neighNowAndThen() {
   const timer = setInterval(() => {
     if (!document.hidden && !seen()?.getAnimations({ subtree: true }).length) play(NEIGH, 1900);
-  }, 60_000);
+  }, 15_000);
   return () => clearInterval(timer);
 }
