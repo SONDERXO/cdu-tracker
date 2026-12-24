@@ -7,19 +7,28 @@ export const AREAS = {
   MS: { name: 'Special areas', course: 'Medical-Surgical', code: 'MS', bring: 'Bring the dark blue notebook.', ids: ['ms-spa', 'ms-er', 'ms-neuro', 'ms-hemo', 'ms-cd', 'ms-ortho'] },
   CHN: { name: 'Community duty', course: 'Community Health', code: 'CHN', bring: 'Bring the brown notebook.', ids: ['chn-wound', 'chn-case-loads', 'chn-urine', 'chn-bench-conference', 'chn-survey'] },
   PSY: { name: 'Psychiatric ward', course: 'Psychiatric', code: 'PSYCH', bring: 'Bring your journal notebook.', ids: ['psych-group-therapy', 'psych-ward-activity', 'psych-journal', 'psych-case-study'] },
+  // The College files say nothing about this course yet, so it has no requirements.
+  GER: { name: 'Nursing home', course: 'Gerontology', code: 'GER', bring: 'Ask your CI what to bring.', ids: [] },
   RES: { name: 'Research day', course: 'Research', code: 'RESEARCH', bring: 'Go with your group.', ids: ['research'] },
 };
 export type Area = keyof typeof AREAS;
-export const SHIFTS = ['Morning', 'Afternoon', 'Night'] as const;
-export type Shift = (typeof SHIFTS)[number];
+/** The database keeps the longer names. Students see these. */
+export const SHIFTS = {
+  Morning: { name: 'AM', from: '6:00\u00a0AM', to: '2:00\u00a0PM' },
+  Afternoon: { name: 'PM', from: '2:00\u00a0PM', to: '10:00\u00a0PM' },
+  Night: { name: 'Night', from: '10:00\u00a0PM', to: '6:00\u00a0AM' },
+};
+export type Shift = keyof typeof SHIFTS;
+/** "6:00 AM to 2:00 PM" */
+export const hours = (shift: Shift) => `${SHIFTS[shift].from} to\u00a0${SHIFTS[shift].to}`;
 /** `shift` is null when the student did not say. */
 export type Duty = { area: Area; shift: Shift | null };
 /** Days such as "2027-01-15", each with its duty. */
 export type Plan = Record<string, Duty>;
 
 export const same = (a?: Duty, b?: Duty) => a?.area === b?.area && a?.shift === b?.shift;
-/** "Operating Room, night shift" */
-export const withShift = (text: string, shift: Shift | null) => (shift ? `${text}, ${shift.toLowerCase()}\u00a0shift` : text);
+/** "Operating Room, AM shift" */
+export const withShift = (text: string, shift: Shift | null) => (shift ? `${text}, ${SHIFTS[shift].name.replace('Night', 'night')}\u00a0shift` : text);
 
 // A calendar day has no time zone. Reading and writing it as UTC keeps it the same day everywhere.
 export const words = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...how }).format(Date.parse(day));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changes, headline, month, needs, nextDuty, quick, shift, soon, type Area, type Shift } from './duty.ts';
+import { changes, headline, hours, month, needs, nextDuty, quick, shift, soon, withShift, type Area, type Shift } from './duty.ts';
 
 const today = '2027-01-13'; // a Wednesday
 const at = (area: Area, shift: Shift | null = null) => ({ area, shift });
@@ -29,6 +29,14 @@ test('the big line says where and when', () => {
   assert.equal(headline('OR', '2027-01-15', today), 'Operating Room on Friday');
   assert.equal(headline('DR', '2027-01-19', today), 'Delivery Room on Tuesday');
   assert.equal(headline('DR', '2027-01-20', today), 'Delivery Room on January 20');
+});
+
+test('a shift has its short name and its hours', () => {
+  assert.equal(withShift('Operating Room today', 'Morning'), 'Operating Room today, AM\u00a0shift');
+  assert.equal(withShift('Operating Room today', 'Afternoon'), 'Operating Room today, PM\u00a0shift');
+  assert.equal(withShift('Operating Room today', 'Night'), 'Operating Room today, night\u00a0shift');
+  assert.equal(withShift('Operating Room today', null), 'Operating Room today');
+  assert.deepEqual((['Morning', 'Afternoon', 'Night'] as const).map((s) => hours(s).replaceAll('\u00a0', ' ')), ['6:00 AM to 2:00 PM', '2:00 PM to 10:00 PM', '10:00 PM to 6:00 AM']);
 });
 
 test('a duty lists only what is still open there', () => {
