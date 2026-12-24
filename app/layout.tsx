@@ -6,7 +6,7 @@ import './globals.css';
 const font = Albert_Sans({ subsets: ['latin'], variable: '--font' });
 
 export const metadata: Metadata = {
-  title: { default: 'Case Tracker', template: '%s | Case Tracker' },
+  title: { default: 'My Case Tracker', template: '%s | My Case Tracker' },
   description: 'Log your hospital cases and see what is left.',
 };
 

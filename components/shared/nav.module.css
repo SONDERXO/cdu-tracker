@@ -1,8 +1,8 @@
 .side { position: sticky; top: var(--space-4); height: calc(var(--screen) - 32px); min-height: 600px; padding: var(--space-5) var(--space-4) 0; border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
 .side :focus-visible { outline-color: var(--white); }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-1); }
-.brand { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-left: var(--space-2); border-radius: var(--round-m); font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.mark { width: 28px; height: 28px; }
+.brand { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-left: var(--space-2); border-radius: var(--round-m); font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.mark { flex: none; width: 36px; height: 36px; }
 .gear { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--round-m); }
 .top .log { grid-column: 1 / -1; min-height: 56px; color: var(--blue); }
 .tabs { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
@@ -15,7 +15,7 @@
 @media (max-width: 900px) {
   .side { position: static; height: auto; min-height: 0; padding: var(--space-2) var(--space-3); border-radius: 28px; }
   .top { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-1); }
-  .brand { padding-left: var(--space-1); }
+  .brand { padding-left: var(--space-1); white-space: nowrap; }
   .mark { width: 42px; height: 42px; }
   .top .log { grid-column: auto; min-height: var(--tap); }
   .tabs { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: var(--space-2); }

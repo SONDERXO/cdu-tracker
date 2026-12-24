@@ -9,7 +9,7 @@ export default function Privacy() {
   return (
     <main id="main" tabIndex={-1} className={css.page}>
       <h1>Your cases stay&nbsp;yours.</h1>
-      <p className="lead">What Case Tracker keeps, why, and who can see&nbsp;it. Last changed on December&nbsp;24,&nbsp;2026.</p>
+      <p className="lead">What My Case Tracker keeps, why, and who can see&nbsp;it. Last changed on December&nbsp;24,&nbsp;2026.</p>
 
       <h2>What it keeps</h2>
       <ul>
@@ -39,7 +39,7 @@ export default function Privacy() {
       <h2>Change or delete it</h2>
       <p>You can change or remove your own cases, duty days, due dates and to-dos on the site at any time. The rest stays as long as you have an account. To get a copy of your data, or to have your account and everything in it deleted, write to the support email that Google shows when you sign&nbsp;in.</p>
 
-      <Link href="/" className="btn solid">Back to Case Tracker</Link>
+      <Link href="/" className="btn solid">Back to My Case&nbsp;Tracker</Link>
     </main>
   );
 }

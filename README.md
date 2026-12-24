@@ -1,4 +1,4 @@
-# Case Tracker
+# My Case Tracker
 
 A website where CDU nursing students log their hospital cases and see what they still need. Each student has their own list of cases, duty days, due dates and to-dos.
 
