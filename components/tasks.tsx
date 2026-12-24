@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type * as Cases from '@/lib/cases';
-import { clock, timeLeft } from '@/lib/time';
+import { clock, SIGNED_STAYS, timeLeft } from '@/lib/time';
 import { useActions } from './actions';
 import { confetti } from './confetti';
 import { useFocusOnChange, useNow, useSave } from './hooks';
@@ -20,12 +20,27 @@ export function SignTask({ task, now, quiet = false, link = false }: { task: Cas
   const time = useNow(now);
   const left = timeLeft(task.due, time);
   const box = useFocusOnChange<HTMLElement>(task.done ? 'done' : 'open');
+  const [closed, setClosed] = useState(false);
 
-  if (task.done) return (
+  const close = async () => {
+    const tile = box.current;
+    if (!tile) return; // closed already
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await tile.animate({ height: [`${tile.offsetHeight}px`, '0px'], paddingBlock: ['', '0px'], opacity: [1, 0] }, { duration: 300, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }).finished;
+    if (tile.contains(document.activeElement)) document.getElementById('main')?.focus({ preventScroll: true });
+    setClosed(true);
+  };
+  useEffect(() => {
+    if (!task.done) return;
+    const timer = setTimeout(close, SIGNED_STAYS); // by then the server leaves it out too
+    return () => { clearTimeout(timer); setClosed(false); };
+  }, [task.done]);
+
+  if (task.done) return closed ? null : (
     <section ref={box} className={`tile ${css.signed}`}>
       <span className={css.tick}><Icon name="check" size={26} weight={3} /></span>
       <div><h2>{capital(task.name)} signed</h2><p>It counts now.</p></div>
       <button type="button" className="btn outline" disabled={saving} onClick={() => save(() => markSigned(task.id, false))}>{saving ? 'Saving…' : 'Undo'}</button>
+      <button type="button" className={css.close} aria-label="Close" onClick={close}><Icon name="close" size={20} weight={2.6} /></button>
       <Problem text={error} />
     </section>
   );

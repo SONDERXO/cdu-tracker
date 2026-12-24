@@ -4,7 +4,7 @@ import { closeBy, upcoming } from './due.ts';
 import type { Duty, Plan } from './duty.ts';
 import { countDone, stateOf, type Entry, type Requirement } from './progress.ts';
 import { connect } from './supabase.ts';
-import { dayOf, instant } from './time.ts';
+import { dayOf, instant, SIGNED_STAYS } from './time.ts';
 
 const SHORT: Record<string, string> = {
   'prc-or-major': 'Major operation', 'prc-or-circulating': 'Circulating', 'prc-dr-cord-care': 'Cord care',
@@ -89,11 +89,11 @@ export const getTodos = cache(async (): Promise<Todo[]> =>
     .or(`done_at.is.null,done_at.gte."${instant(dayOf(Date.now()))}"`).order('day', { nullsFirst: false }).order('created_at'))
     .map(({ done_at, ...t }) => ({ ...t, done: !!done_at })));
 
-/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait. A case signed minutes ago stays, so it can be undone. */
+/** What the student has to do today: signatures first, the most urgent on top, then what is due soon, also the student's own to-dos. `later` counts the to-dos that can wait. A case that was just signed stays a moment, so it can be undone. */
 export const getToday = cache(async () => {
   const [{ first, id }, board, due, all] = await Promise.all([getStudent(), getBoard(), getDue(), getTodos()]);
   const mine = board.flatMap((item) => item.entries.filter((e) => e.student_id === id).map((e) => ({ item, e, state: stateOf(e, item) })));
-  const justSigned = Date.now() - 10 * 60_000;
+  const justSigned = Date.now() - SIGNED_STAYS;
   const toSign = mine.filter(({ item, e, state }) => state === 'unsigned' || (state === 'logged' && item.date_field === 'deliveryDateTime' && Date.parse(e.signed_at!) > justSigned))
       .map(({ item, e, state }) => ({ id: e.id, name: item.name.toLowerCase(), due: Date.parse(e.occurred_at!) + 86_400_000, done: state === 'logged' }))
       .sort((a, b) => a.due - b.due);

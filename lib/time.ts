@@ -51,3 +51,6 @@ export const shortDate = (t: number) => new Intl.DateTimeFormat('en-US', { timeZ
 
 /** "Jan 12, 10:30 pm". */
 export const moment = (t: number) => `${shortDate(t)}, ${parts(t).hour}:${parts(t).minute} ${parts(t).half}`;
+
+/** How long a case stays on Today after it was signed, with its "Undo". */
+export const SIGNED_STAYS = 30_000;
