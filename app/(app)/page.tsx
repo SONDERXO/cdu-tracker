@@ -4,18 +4,20 @@ import { Apple, Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
 import { TodoTile } from '@/components/todos';
 import tasksCss from '@/components/tasks.module.css';
-import { getBoard, getDuties, getToday } from '@/lib/cases';
+import { getBoard, getDuties, getStudent, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { AREAS, headline, needs, plus, soon, withShift } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
+import { sweet } from '@/lib/sweet';
 import { caughtUp, greeting } from '@/lib/voice';
 import css from './today.module.css';
 
 export const metadata: Metadata = { title: 'Today' };
 
 export default async function Today() {
-  const [{ first, toSign, toFinish, toHandIn, todos, later, count: n }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
+  const [{ first, toSign, toFinish, toHandIn, todos, later, count: n }, plan, board, { name }] = await Promise.all([getToday(), getDuties(), getBoard(), getStudent()]);
   const now = Date.now(), today = dayOf(now);
+  const extra = sweet(name, now);
   const open = toSign.filter((t) => !t.done);
   const which = n === 1 ? 'It' : 'The first one', one = n === 1 ? 'It' : 'One';
   const due = [...toHandIn, ...todos].flatMap((t) => t.day ?? []).sort()[0];
@@ -30,7 +32,7 @@ export default async function Today() {
       <div className={css.head}>
         <div>
           <h1 aria-live="polite">{n || 'Nothing'}{n ? `\u00a0thing${n > 1 ? 's' : ''}` : ''} to&nbsp;do.</h1>
-          <p className="lead">{greeting(first, now)} {hint}</p>
+          <p className="lead">{greeting(extra ? 'baby' : first, now)} {hint} {extra}</p>
         </div>
         <Link href="/play" prefetch={false} className={`btn outline ${css.play}`}><Apple width="24" height="24" /><span>Play<span className="hidden"> the apple game</span></span></Link>
       </div>
