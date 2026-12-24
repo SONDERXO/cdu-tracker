@@ -1,7 +1,10 @@
-# Supabase
+# Database
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+- `migrations`: the tables, access rules and requirements, in order. Never change one that is on `main`. Add a new one.
+- `seed.sql`: two practice students with invented data, for this computer only.
+- `tests`: checks of the access rules. Run them with `npm run test:db`.
+- `config.jsonc`: the settings of the local Supabase.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+`npx supabase db reset` deletes the local data and builds the database again from these files.
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+A new table needs row level security, its policies and its own grants. Nothing is open by default.

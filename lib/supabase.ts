@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 
 const need = (name: 'SUPABASE_URL' | 'SUPABASE_KEY') => {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is missing. See "Start the site" in CLAUDE.md.`);
+  if (!value) throw new Error(`${name} is missing. See "Start it" in README.md.`);
   return value;
 };
 export const settings = () => [need('SUPABASE_URL'), need('SUPABASE_KEY')] as const;
