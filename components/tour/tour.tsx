@@ -37,7 +37,8 @@ export function Tour({ first, again, fresh, color, dark, ...practice }: Props) {
   /** The blue page closes into the menu, and opens again at the end: halfway for the color, then all the way. */
   const show = (next: typeof part) => {
     const change = () => { flushSync(() => setPart(next)); window.scrollTo(0, 0); document.getElementById('main')!.focus({ preventScroll: true }); };
-    if (calm() || !document.startViewTransition) change(); else document.startViewTransition(change);
+    // Safari 27 crashes on a view transition inside the zoom of the page when the screen is as narrow as a phone.
+    if (calm() || !document.startViewTransition || matchMedia('(max-width: 760px)').matches) change(); else document.startViewTransition(change);
   };
 
   if (part === 'try') return <Practice {...practice} onEnd={() => show(again ? 'end' : 'look')} />; // who comes back has seen the colors on Settings
@@ -54,7 +55,7 @@ export function Tour({ first, again, fresh, color, dark, ...practice }: Props) {
   // Not practice: this one is saved.
   if (part === 'look') return (
     <div className={css.look}>
-      <div className={front.front}><Stallion className={front.giant} /><p className={front.name}>Case Tracker</p></div>
+      <div className={front.front}><Stallion className={front.giant} /><p className={front.name}>My Case Tracker</p></div>
       <main id="main" tabIndex={-1}>
         <h1>Make it&nbsp;yours.</h1>
         <p className="lead">Pick a color, and light or dark. Your choice is saved, and you can change it later in&nbsp;Settings.</p>
