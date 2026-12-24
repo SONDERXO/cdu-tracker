@@ -1,4 +1,6 @@
 /* Tokens. What each one is for, and the rules around them, are in DESIGN.md. */
+/* Registered, so the browser works it out once, outside the zoom. Safari 18 does not zoom dvh, and made every page 22% too tall. */
+@property --screen { syntax: '<length>'; inherits: true; initial-value: 800px; }
 :root {
   /* The size of everything. `--screen` is the full height of the window at that size, `--tap` the smallest thing to press, `--row` one line of a list or a form. */
   --zoom: 0.8; --screen: calc(100dvh / var(--zoom)); --tap: 46px; --row: 66px;
@@ -15,7 +17,7 @@
   --shadow: 0 1px 4px rgb(0 0 0 / 0.12);
   --quick: 150ms; --slow: 600ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@media (max-width: 900px) { :root { --zoom: 0.82; --tap: 54px; --row: 60px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
+@media (max-width: 900px) { :root { --zoom: 0.82; --screen: calc(100svh / var(--zoom)); --tap: 54px; --row: 60px; --title-l: 2.75rem; --text-lead: 1.125rem; } }
 /* A short laptop window: less empty space, then a little smaller, so a screen that nearly fits does fit. */
 @media (min-width: 901px) and (max-height: 840px) { :root { --title-l: 3.25rem; --space-6: 26px; --space-7: 28px; --row: 56px; } }
 @media (min-width: 901px) and (max-height: 690px) { :root { --title-l: 2.875rem; --space-5: 20px; --space-6: 20px; --space-7: 20px; --row: 50px; --tap: 42px; } }
@@ -87,6 +89,6 @@ main { width: 100%; max-width: 1060px; justify-self: center; padding: 44px var(-
 .skip:focus { transform: none; }
 
 @media (max-width: 1100px) { main { padding: var(--space-7) var(--space-5) var(--space-7) 44px; } }
-@media (max-width: 900px) { .shell { display: block; padding: var(--space-2); } main { max-width: 760px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-4); } }
+@media (max-width: 900px) { .shell { display: block; min-height: 0; padding: var(--space-2); } main { max-width: 760px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-4); } }
 @media (min-width: 901px) and (max-height: 840px) { main { padding-block: var(--space-7) 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

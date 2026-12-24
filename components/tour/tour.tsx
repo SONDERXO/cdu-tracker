@@ -13,7 +13,7 @@ import { guide, TASKS, type Press } from '@/lib/tour';
 import { Actions, type Saves } from '@/components/shared/actions';
 import { DutyPlan } from '@/components/duty/duty';
 import { Front } from '@/components/login/front';
-import { useNow, useSave } from '@/components/shared/hooks';
+import { scale, useNow, useSave } from '@/components/shared/hooks';
 import { Stallion } from '@/components/shared/icon';
 import { CaseForm } from '@/components/log/log';
 import { LookPicker } from '@/components/settings/look';
@@ -153,7 +153,7 @@ function Practice({ items, others, fields, now, onEnd }: Omit<Props, 'first' | '
   };
 
   useEffect(() => {
-    const next = document.querySelector<HTMLElement>(PLACES[press]), low = next ? next.getBoundingClientRect().bottom + 24 : Infinity;
+    const next = document.querySelector<HTMLElement>(PLACES[press]), low = next ? next.getBoundingClientRect().bottom * scale() + 24 : Infinity;
     // Back up to the big line, but what to press stays in view when it is.
     window.scrollTo({ top: low <= innerHeight + 24 ? Math.max(0, scrollY + low - innerHeight) : 0, behavior: calm() ? 'instant' : 'smooth' });
     if (document.activeElement === document.body) next?.focus({ preventScroll: true }); // the button that was pressed is gone

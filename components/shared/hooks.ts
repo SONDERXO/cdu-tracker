@@ -26,6 +26,9 @@ export function useNow(first: number) {
   return now;
 }
 
+/** What to multiply `getBoundingClientRect` by to compare it with the pointer or the window. It is 1, but Safari 18 measures without the zoom of the page. */
+export const scale = () => document.documentElement.clientWidth / document.body.getBoundingClientRect().width;
+
 /** When `step` changes, moves the keyboard to the first control of the new step. The button that was pressed is gone by then. */
 export function useFocusOnChange<T extends HTMLElement>(step: string) {
   const box = useRef<T>(null);
