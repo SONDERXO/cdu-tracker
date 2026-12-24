@@ -40,7 +40,7 @@ const from = (transformOrigin: string) => ({ transformOrigin });
 /** The logo: an original white stallion. Always white on the accent color. The `data-` parts are for stallion.ts, and at rest none of the extra ones show. */
 export function Stallion({ className }: { className?: string }) {
   return (
-    <svg aria-hidden="true" data-stallion="" viewBox="0 0 100 100" className={className} fill="currentColor">
+    <svg aria-hidden="true" data-stallion="" viewBox="0 0 100 100" preserveAspectRatio="xMinYMax" className={className} fill="currentColor">
       <g data-bust="" style={from('38px 95px')}>
         <path fillRule="evenodd" d={`M17 98C14 66 26 35 52 19.5C56 15.5 63 16.5 67.5 22C74.5 27 78.5 33 81.5 41L92 62.5C94.3 67.5 93 72.5 88.7 74.4C84.5 76.2 80 75 76 72.3C71.5 69.8 65.5 69.6 61 71.8C57.6 77 58.6 82 62 87.5L47.2 90.6C46.2 64 52.4 45 64.5 29.5C49.6 41.6 41.8 62 42.6 91.8L33.8 94C33 62 42 39.6 58.5 22.6C38.4 35.6 28.4 60 28.8 95.2Z${EYE}`} />
         <path data-ear="" style={from('66.5px 22px')} d="M52 19.5L53.5 5C61 9 65.5 14.5 67.5 22Z" />
