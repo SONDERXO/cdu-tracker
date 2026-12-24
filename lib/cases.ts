@@ -43,13 +43,13 @@ export const getStudent = cache(async () => {
 
 export type Item = Requirement & { required: number; done: number; entries: Entry[] };
 
-/** Every requirement with the student's own and shared entries, oldest entry first. */
+/** Every requirement with the student's own entries, oldest first. The access rules hide what belongs to others, but the filter on `student_id` lets the database skip those rows, so it stays fast with many students. */
 export const getBoard = cache(async (): Promise<Item[]> => {
-  await getStudent(); // sends everyone else away
+  const { id } = await getStudent(); // sends everyone else away
   const db = await connect();
   const [requirements, entries] = await Promise.all([
     db.from('requirements').select('*').order('position'),
-    db.from('entries').select('id, requirement_id, student_id, status, occurred_at, signed_at, fields, review_comment, created_at, carried').order('occurred_at').order('created_at'),
+    db.from('entries').select('id, requirement_id, student_id, status, occurred_at, signed_at, fields, review_comment, created_at, carried').eq('student_id', id).order('occurred_at').order('created_at'),
   ]);
   const all = need<Entry[]>(entries);
   return need<Requirement[]>(requirements).map((r) => {
