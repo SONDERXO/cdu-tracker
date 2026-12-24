@@ -28,6 +28,34 @@ import css from './tour.module.css';
 const HOUR = 3_600_000;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The blue page: in the menu, on half of the screen, or on all of it. */
+const blue = () => document.querySelector<HTMLElement>(`.${css.page} > :not(.${css.tour}, .${css.look}), .${css.tour} > header, .${css.look} > :first-child`)!;
+
+/** The view transition of tour.module.css for phones, with the page itself instead of pictures of it. The larger blue page is cut to the size of the smaller one. Places are parts of its size, so the zoom does not matter. */
+function glide(change: () => void, closing: boolean) {
+  const old = blue(), places = (e: HTMLElement) => [e, e.querySelector('svg')!].map((x) => x.getBoundingClientRect());
+  let page = old, small = places(old);
+  if (closing) {
+    // React takes the old page away, so a copy closes over the menu.
+    page = old.cloneNode(true) as HTMLElement;
+    page.inert = true;
+    page.querySelector('#main')!.removeAttribute('id');
+    page.style.cssText = `position: fixed; inset: calc(${-scrollY}px / var(--zoom)) 0 auto; z-index: 2; pointer-events: none`;
+  }
+  change();
+  if (closing) { small = places(blue()); document.body.append(page); } else page = blue();
+
+  const horse = page.querySelector('svg')!, [[to, head], [from, mark]] = [places(page), small];
+  const part = (length: number, whole: number) => `${(length / whole) * 100}%`;
+  const how = { duration: 550, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }, way = (cut: string, full: string) => (closing ? [full, cut] : [cut, full]);
+  page.animate({ clipPath: way(`inset(${part(from.top - to.top, to.height)} ${part(to.right - from.right, to.width)} ${part(to.bottom - from.bottom, to.height)} ${part(from.left - to.left, to.width)} round var(--round-xl))`, 'inset(0% 0% 0% 0% round var(--round-xl))') }, how);
+  // The stallion stands in the lower left of its box, which is not always square. A very low screen has none.
+  if (head.width && mark.width) horse.animate({ transformOrigin: ['0 100%', '0 100%'], transform: way(`translate(${part(mark.left - head.left, head.width)}, ${part(mark.bottom - head.bottom, head.height)}) scale(${Math.min(mark.width, mark.height) / Math.min(head.width, head.height)})`, 'translate(0%, 0%) scale(1)') }, how);
+  const words = [...page.children, ...(closing ? [] : page.parentElement!.children)].filter((e) => e !== page && e !== horse);
+  for (const e of words) e.animate({ opacity: closing ? [1, 0] : [0, 1] }, closing ? { duration: 150, fill: 'forwards' } : { delay: 150, duration: 300, fill: 'backwards' });
+  if (closing) page.animate({ opacity: [1, 0] }, { delay: 400, duration: 150, fill: 'forwards' }).finished.finally(() => page.remove());
+}
+
 /** `again` is true for a student who has seen the tour, `fresh` when their own tracker is still empty. `items` are the cases to practice with, `others` the rest of what is needed, all without progress. */
 type Props = { first: string; again: boolean; fresh: boolean; color: Color; dark: boolean; items: Item[]; others: { id: string; name: string; required: number; done: number }[]; fields: Field[]; now: number };
 
@@ -38,7 +66,7 @@ export function Tour({ first, again, fresh, color, dark, ...practice }: Props) {
   const show = (next: typeof part) => {
     const change = () => { flushSync(() => setPart(next)); window.scrollTo(0, 0); document.getElementById('main')!.focus({ preventScroll: true }); };
     // Safari 27 crashes on a view transition inside the zoom of the page when the screen is as narrow as a phone.
-    if (calm() || !document.startViewTransition || matchMedia('(max-width: 760px)').matches) change(); else document.startViewTransition(change);
+    if (calm()) change(); else if (matchMedia('(max-width: 760px)').matches) glide(change, next === 'try'); else if (document.startViewTransition) document.startViewTransition(change); else change();
   };
 
   if (part === 'try') return <Practice {...practice} onEnd={() => show(again ? 'end' : 'look')} />; // who comes back has seen the colors on Settings
