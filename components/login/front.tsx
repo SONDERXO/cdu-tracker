@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { practice, signIn, signOut } from '@/app/actions';
 import { useSave } from '@/components/shared/hooks';
@@ -45,6 +46,7 @@ export function SignIn({ failed, local }: { failed: boolean; local: boolean }) {
       </div>
       {problem && <p role="alert" className={css.problem}>{problem}</p>}
       <p className={css.note}>Use your school account. It&nbsp;ends&nbsp;in&nbsp;@cdu.edu.ph.</p>
+      <Link href="/privacy" className={css.privacy}>What we keep about&nbsp;you</Link>
     </>
   );
 }

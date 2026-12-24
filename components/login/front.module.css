@@ -12,6 +12,8 @@
 .google { gap: var(--space-3); padding-left: 28px; color: var(--ink); }
 .act { display: grid; justify-items: start; gap: var(--space-3); margin-top: 44px; }
 .note { margin-top: 22px; font-size: var(--text-m); }
+.privacy { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--text-m); text-decoration: underline; text-underline-offset: 0.2em; }
+.privacy:hover { text-decoration-thickness: 2px; }
 .practice p { margin-bottom: var(--space-2); font-size: var(--text-m); }
 .problem { margin-top: var(--space-4); font-weight: 600; }
 

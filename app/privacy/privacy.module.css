@@ -1,0 +1,11 @@
+/* A page to read: one column of text, on white. */
+.page { max-width: 820px; margin: 0 auto; padding: var(--space-8) var(--space-5); }
+.page h2 { margin-top: var(--space-7); }
+.page h2 + * { margin-top: var(--space-3); }
+.page p, .page li { max-width: 70ch; }
+.page ul { margin-bottom: 0; padding-left: var(--space-5); }
+.page li + li { margin-top: var(--space-2); }
+.page ul + p { margin-top: var(--space-4); }
+.page li::marker { color: var(--link); }
+.page strong { font-weight: 600; }
+.page :global(.btn) { margin-top: var(--space-7); }
