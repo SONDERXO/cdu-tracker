@@ -140,7 +140,7 @@ function Row({ todo: { id, text, done }, onOpen, children }: { todo: Todo; onOpe
     const rest = new Promise((over) => setTimeout(over, 700));
     const problem = await tickTodo(id, value);
     if (problem) return problem;
-    if (value) confetti();
+    if (value) confetti(text);
     await rest; // the line moves a moment later, so the next one does not jump away from under a quick finger
     return null;
   }, () => handToNext(id));
@@ -181,7 +181,7 @@ export function TodoTile({ todo: { id, text, day }, today }: { todo: Todo; today
   return (
     <section className={`tile ${tasks.small}`}>
       <div><h2>{text}</h2><p>{dueLine(day!, today)}</p></div>
-      <button type="button" className="btn outline" disabled={saving} onClick={() => save(() => tickTodo(id, true), () => { confetti(); document.getElementById('main')?.focus(); })}>{saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />Done<span className="hidden">: {text}</span></>}</button>
+      <button type="button" className="btn outline" disabled={saving} onClick={() => save(() => tickTodo(id, true), () => { confetti(text); document.getElementById('main')?.focus(); })}>{saving ? 'Saving…' : <><Icon name="check" size={20} weight={2.8} />Done<span className="hidden">: {text}</span></>}</button>
       <Problem text={error} />
     </section>
   );
