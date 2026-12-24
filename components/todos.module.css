@@ -54,10 +54,10 @@
 .open > svg { color: var(--grey); }
 .open:hover > svg { color: var(--link); }
 .words { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0 var(--space-3); min-width: 0; }
-.words b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-decoration: line-through transparent; transition: color var(--quick), text-decoration-color 250ms; }
+.words b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-decoration: none transparent; transition: color var(--quick); }
 .words span { flex: none; color: var(--grey); }
 .open:hover b { text-decoration: underline; text-underline-offset: 4px; }
-.tick:has(:checked) + .open b { color: var(--grey); font-weight: 400; text-decoration: line-through; }
+.tick:has(:checked) + .open b { color: var(--grey); font-weight: 400; text-decoration: line-through; transition: color var(--quick), text-decoration-color 250ms; }
 .late h2 { justify-content: flex-start; align-items: center; gap: 6px; color: var(--link); }
 .late .words span { color: var(--ink); font-weight: 600; }
 
