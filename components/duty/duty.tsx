@@ -53,7 +53,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
     if (edit && typed.current?.reportValidity() === false) return;
     save(() => saveDuties(set, drop), () => { setPicked(edit?.to); stop(); });
   };
-  const start = <button type="button" autoFocus={planned} className={`btn ${next ? 'outline' : 'white'}`} onClick={plans}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
+  const start = <button type="button" autoFocus={planned} className={`btn ${chosen ? 'outline' : 'white'}`} onClick={plans}><Icon name="plus" size={18} weight={2.8} />Add duty dates</button>;
   const used = days.flatMap((day) => plan[day] ?? []);
   const planning = !!draft;
   useEffect(() => { onPlan?.(planning); if (planning) window.scrollTo(0, 0); }, [planning]); // "Edit" is far down on a phone
@@ -70,7 +70,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
         {days.map((day, i) => {
           const at = now[day], past = day < today;
           return (
-            <button key={day} type="button" disabled={past || (!draft && !at) || (!!edit && !!at && day !== edit.to)} onClick={() => tap(day)}
+            <button key={day} type="button" disabled={edit ? !!at && day !== edit.to : draft ? past : !at} onClick={() => tap(day)}
               aria-label={`${longDay(day)}${at ? `, ${withShift(AREAS[at.area].name, at.shift)}${at.hospital ? `, ${at.hospital}` : ''}` : ''}`} aria-current={day === today ? 'date' : undefined} aria-pressed={draft ? !!at : at ? day === chosen : undefined}
               className={`${css.day} ${past ? css.past : ''} ${at ? css.on : ''} ${at && day === (edit ? edit.to : !draft && chosen) ? css.chosen : ''}`} style={i ? undefined : { gridColumnStart: blanks + 1 }}>
               {Number(day.slice(8))}{at && <small>{at.area}{at.shift && <Icon name={ICONS[at.shift]} size={17} weight={2.4} />}</small>}
@@ -99,7 +99,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
       {!onPlan && (
         <div className={cases.head}>
           <h1>{edit ? <>Change this&nbsp;duty.</> : draft ? 'Which days?' : next ? `${headline(plan[next].area, next, today)}.` : 'No duty planned.'}</h1>
-          {!draft && next && start}
+          {!draft && chosen && start}
         </div>
       )}
       {!onPlan && draft && <p className="lead">{edit ? <>Pick what is different. To move it, tap another&nbsp;day.</> : <>Pick the place, the hospital and the shift, then tap your days. Tap again to remove&nbsp;one.</>}</p>}
@@ -136,7 +136,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
       ) : chosen ? (
         <div className={css.plan}>
           {calendar}
-          <section className={css.info}><Info key={chosen} day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} onEdit={() => change(chosen)} /></section>
+          <section className={css.info}><Info key={chosen} day={chosen} duty={plan[chosen]} need={need[plan[chosen].area]} past={chosen < today} onEdit={() => change(chosen)} /></section>
         </div>
       ) : (
         // The panel stands where it is while planning, so nothing jumps. On a phone its button shows without scrolling.
@@ -154,7 +154,7 @@ export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan;
 }
 
 /** The chosen day, with a way to change or remove it. */
-function Info({ day, duty: { area, shift, hospital }, need, onEdit }: { day: string; duty: Duty; need: Need[]; onEdit: () => void }) {
+function Info({ day, duty: { area, shift, hospital }, need, past, onEdit }: { day: string; duty: Duty; need: Need[]; past: boolean; onEdit: () => void }) {
   const { saving, error, save } = useSave();
   const { saveDuties } = useActions();
   const [asking, setAsking] = useState(false);
@@ -168,7 +168,7 @@ function Info({ day, duty: { area, shift, hospital }, need, onEdit }: { day: str
         {need.slice(0, SHOWN).map((n) => <li key={n.id}><Link href={`/cases/${n.id}`}><strong>{n.n}</strong>{n.name}</Link></li>)}
       </ul>
       {more > 0 && <Link href={`/cases?course=${code}`} className={css.more}>And {more} more</Link>}
-      <p className={css.bring}>{bring}</p>
+      {!past && <p className={css.bring}>{bring}</p>}
       <div className={css.act}>
         {asking ? (
           <>
