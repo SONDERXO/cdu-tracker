@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { casesLine, caughtUp, greeting, logLine, todoLine } from './voice.ts';
+import { casesLine, caughtUp, fed, greeting, hungry, logLine, todoLine } from './voice.ts';
 
 const at = (hour: string) => Date.parse(`2027-01-13T${hour}:00+08:00`);
 
@@ -42,4 +42,12 @@ test('the to-do line says what comes first', () => {
   assert.equal(line(null, null), 'No dates, so no rush.');
   assert.match(todoLine([], '2027-01-13'), /Write down/);
   assert.match(todoLine([{ day: '2027-01-10', done: true }], '2027-01-13'), /Nice/);
+});
+
+test('the apple game sends people to bed too, and counts the days', () => {
+  assert.match(hungry(at('23:00')), /sleep/);
+  assert.match(hungry(at('13:00')), /hungry/);
+  assert.equal(fed(1).replaceAll('\u00a0', ' '), 'That keeps the doctor away for a day.');
+  assert.equal(fed(12).replaceAll('\u00a0', ' '), 'That keeps the doctor away for 12 days.');
+  assert.match(fed(0), /forgives/);
 });

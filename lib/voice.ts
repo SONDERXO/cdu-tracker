@@ -11,6 +11,10 @@ export const greeting = (first: string, now: number) =>
 
 export const caughtUp = (now: number) => (late(now) ? 'All caught up. Go to\u00a0sleep.' : 'All caught up. Go eat\u00a0something.');
 
+/** The apple game: how it starts, and what the apples were good for. */
+export const hungry = (now: number) => (late(now) ? 'Catch a few for the stallion, then go to\u00a0sleep.' : 'The stallion is hungry too. Catch some for\u00a0it.');
+export const fed = (n: number) => (n ? `That keeps the doctor away for ${n > 1 ? `${n}\u00a0days` : 'a\u00a0day'}.` : 'The stallion forgives\u00a0you.');
+
 export const logLine = (now: number) => (late(now) ? 'Off duty? Log it, then go to\u00a0sleep.' : 'Pick one, check the details,\u00a0save.');
 
 export function casesLine(rows: { name: string; done: number; required: number }[]) {

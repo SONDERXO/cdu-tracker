@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppleGame } from '@/components/apples';
 import { Icon } from '@/components/icon';
 import { SignTask } from '@/components/tasks';
 import { TodoTile } from '@/components/todos';
@@ -8,7 +9,7 @@ import { getBoard, getDuties, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
 import { AREAS, headline, needs, plus, soon, withShift } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
-import { caughtUp, greeting } from '@/lib/voice';
+import { caughtUp, greeting, hungry } from '@/lib/voice';
 import css from './today.module.css';
 
 export const metadata: Metadata = { title: 'Today' };
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: 'Today' };
 export default async function Today() {
   const [{ first, toSign, toFinish, toHandIn, todos, later, count: n }, plan, board] = await Promise.all([getToday(), getDuties(), getBoard()]);
   const now = Date.now(), today = dayOf(now);
+  const days = soon(plan, today), empty = !n && !toSign.length && !days.length;
   const open = toSign.filter((t) => !t.done);
   const which = n === 1 ? 'It' : 'The first one', one = n === 1 ? 'It' : 'One';
   const due = [...toHandIn, ...todos].flatMap((t) => t.day ?? []).sort()[0];
@@ -31,8 +33,9 @@ export default async function Today() {
       <p className="lead">{greeting(first, now)} {hint}</p>
       {!n && <Link href="/log" className={`btn solid ${css.log}`}>Log a case</Link>}
       <div className={css.list}>
+        {empty && <AppleGame line={hungry(now)} />}
         {toSign.map((t) => <SignTask key={t.id} task={t} now={now} quiet={t.id !== open[0]?.id} link />)}
-        {soon(plan, today).map((day) => {
+        {days.map((day) => {
           const { area, shift } = plan[day], need = needs(area, board), more = need.length - 3;
           return (
             <section key={day} className={`tile ${tasksCss.signed}`}>

@@ -11,11 +11,15 @@ const NEIGH: Moves = {
   ear: [{}, { transform: 'none', offset: 0.3 }, { transform: 'rotate(-14deg)', offset: 0.42 }, { transform: 'rotate(2deg)', offset: 0.54 }, { transform: 'none', offset: 0.64 }, {}],
 };
 
-/** The big stallion on a laptop, the one in the header on a phone. */
-const seen = () => [...document.querySelectorAll('[data-stallion]')].filter((e) => e.getClientRects().length).at(-1);
+const NIBBLE: Moves = {
+  bust: [{}, { transform: 'rotate(5deg)', offset: 0.3 }, { transform: 'rotate(-3deg)', offset: 0.65 }, {}],
+  smile: [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.95 }, { opacity: 0 }],
+};
 
-function play(moves: Moves, duration: number) {
-  const stallion = seen();
+/** The one in the menu: the big stallion on a laptop, the one in the header on a phone. */
+const seen = () => [...document.querySelectorAll('header [data-stallion]')].filter((e) => e.getClientRects().length).at(-1);
+
+function play(moves: Moves, duration: number, stallion = seen()) {
   if (!stallion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const a of stallion.getAnimations({ subtree: true })) a.cancel();
   for (const [part, frames] of Object.entries(moves)) stallion.querySelector(`[data-${part}]`)?.animate(frames.map((f) => ({ easing: 'ease-in-out', ...f })), duration);
@@ -23,6 +27,9 @@ function play(moves: Moves, duration: number) {
 
 /** Something is done or signed: it tosses its head twice and smiles. */
 export const happy = () => play(HAPPY, 1900);
+
+/** It gets an apple (apples.tsx). */
+export const nibble = (stallion: Element) => play(NIBBLE, 600, stallion);
 
 /** Every 40 seconds it neighs, without sound. Not in a hidden tab, and never in the middle of being happy. */
 export function neighNowAndThen() {
