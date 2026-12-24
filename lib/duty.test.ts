@@ -3,7 +3,7 @@ import test from 'node:test';
 import { changes, headline, month, needs, nextDuty, quick, shift, soon, withShift, type Area, type Shift } from './duty.ts';
 
 const today = '2027-01-13'; // a Wednesday
-const at = (area: Area, shift: Shift | null = null) => ({ area, shift });
+const at = (area: Area, shift: Shift | null = null, hospital: string | null = null) => ({ area, shift, hospital });
 
 test('a month knows its name, its days and where it starts', () => {
   const jan = month('2027-01');
@@ -46,7 +46,8 @@ test('a duty lists only what is still open there', () => {
 
 test('only changed days are saved', () => {
   assert.deepEqual(changes({ a: at('OR'), b: at('OR'), c: at('DR'), e: at('OR', 'Night') }, { a: at('OR'), b: at('DR', 'Night'), d: at('CHN'), e: at('OR', 'Morning') }),
-    { set: [{ day: 'b', area: 'DR', shift: 'Night' }, { day: 'd', area: 'CHN', shift: null }, { day: 'e', area: 'OR', shift: 'Morning' }], drop: ['c'] });
+    { set: [{ day: 'b', ...at('DR', 'Night') }, { day: 'd', ...at('CHN') }, { day: 'e', ...at('OR', 'Morning') }], drop: ['c'] });
+  assert.deepEqual(changes({ a: at('OR', null, 'One') }, { a: at('OR', null, 'Two') }).set, [{ day: 'a', ...at('OR', null, 'Two') }], 'another hospital is a change');
 });
 
 test('Today shows duty from the day before, and says the same place only once', () => {

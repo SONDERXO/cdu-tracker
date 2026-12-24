@@ -58,13 +58,14 @@ export default async function Today() {
           </section>
         )}
         {close.map((day) => {
-          const { area, shift } = plan[day], need = needs(area, board), more = need.length - 3;
+          const { area, shift, hospital } = plan[day], need = needs(area, board), more = need.length - 3;
           return (
             <section key={day} className={`tile ${tasksCss.signed}`}>
               <span className={tasksCss.tick}><Icon name="duty" size={26} /></span>
               <div>
                 <h2>{withShift(headline(area, day, today), shift)}</h2>
                 {shift && <p>{SHIFTS[shift].hours}</p>}
+                {hospital && <p>{hospital}</p>}
                 {need.length > 0 && <p>Still needed: {need.slice(0, 3).map((r) => `${r.name}\u00a0(${r.n})`).join(', ')}{more > 0 && ` and ${more}\u00a0more`}.</p>}
                 <p>{AREAS[area].bring}</p>
               </div>
@@ -77,7 +78,7 @@ export default async function Today() {
             {!close.length && (
               <section className={`tile ${tasksCss.small}`}>
                 {ahead
-                  ? <div><h2>{withShift(headline(plan[ahead].area, ahead, today), plan[ahead].shift)}</h2><p>{AREAS[plan[ahead].area].bring}</p></div>
+                  ? <div><h2>{withShift(headline(plan[ahead].area, ahead, today), plan[ahead].shift)}</h2>{plan[ahead].hospital && <p>{plan[ahead].hospital}</p>}<p>{AREAS[plan[ahead].area].bring}</p></div>
                   : <div><h2>When is your next&nbsp;duty?</h2><p>Add your dates. Today reminds you the day&nbsp;before.</p></div>}
                 <Link href="/duty" className="btn outline">{ahead ? 'See my duty' : 'Add duty dates'}</Link>
               </section>

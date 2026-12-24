@@ -215,7 +215,7 @@ function Practice({ items, others, fields, now, onEnd }: Omit<Props, 'first' | '
             </div>
           )}
           {at === '/todo' && <Todos lines={todos} now={now} />}
-          {at === '/duty' && <DutyPlan plan={plan} need={need} today={today} onPlan={setPlanning} />}
+          {at === '/duty' && <DutyPlan plan={plan} need={need} hospitals={fields.find((f) => f.key === 'agency')?.options ?? []} today={today} onPlan={setPlanning} />}
         </main>
       </div>
     </Actions>

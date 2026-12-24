@@ -14,7 +14,7 @@ export default function Privacy() {
       <h2>What it keeps</h2>
       <ul>
         <li><strong>From Google, when you sign in:</strong> your name, your school email address and the link to your profile picture. Never your password, and nothing else from your Google account.</li>
-        <li><strong>What you type in:</strong> your cases, duty days, due dates, to-dos and settings. A case can have dates, the hospital, the names of nurses and teachers, medical details such as a diagnosis, and the patient’s initials, case number or admission number.</li>
+        <li><strong>What you type in:</strong> your cases, duty days, due dates, to-dos and settings. A duty day can have the place, the shift and the hospital. A case can have dates, the hospital, the names of nurses and teachers, medical details such as a diagnosis, and the patient’s initials, case number or admission number.</li>
         <li><strong>From the apple game:</strong> your best score.</li>
         <li><strong>To keep the site safe and working:</strong> technical records, such as when you signed in and your IP address.</li>
       </ul>

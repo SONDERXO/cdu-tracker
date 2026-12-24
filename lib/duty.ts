@@ -19,12 +19,12 @@ export const SHIFTS = {
   Night: { name: 'Night', hours: '10:00\u00a0PM to\u00a06:00\u00a0AM' },
 };
 export type Shift = keyof typeof SHIFTS;
-/** `shift` is null when the student did not say. */
-export type Duty = { area: Area; shift: Shift | null };
+/** `shift` and `hospital` are null when the student did not say. */
+export type Duty = { area: Area; shift: Shift | null; hospital: string | null };
 /** Days such as "2027-01-15", each with its duty. */
 export type Plan = Record<string, Duty>;
 
-export const same = (a?: Duty, b?: Duty) => a?.area === b?.area && a?.shift === b?.shift;
+export const same = (a?: Duty, b?: Duty) => a?.area === b?.area && a?.shift === b?.shift && a?.hospital === b?.hospital;
 /** "Operating Room, AM shift" */
 export const withShift = (text: string, shift: Shift | null) => (shift ? `${text}, ${SHIFTS[shift].name.replace('Night', 'night')}\u00a0shift` : text);
 
@@ -51,7 +51,7 @@ export function shift(ym: string, by: number) {
 
 export const nextDuty = (plan: Plan, today: string) => Object.keys(plan).filter((d) => d >= today).sort()[0];
 
-/** Duty today and tomorrow, for the Today screen. Two days in the same place and shift show once. */
+/** Duty today and tomorrow, for the Today screen. Two days with the same duty show once. */
 export const soon = (plan: Plan, today: string) => [today, plus(today, 1)].filter((day, i) => plan[day] && !(i && same(plan[day], plan[today])));
 
 /** "today", "tomorrow", "on Friday" or "on January 20", for a day that is not over. */

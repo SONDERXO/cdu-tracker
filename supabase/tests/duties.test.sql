@@ -1,6 +1,6 @@
 begin;
 \ir setup.psql
-select plan(13);
+select plan(15);
 
 select tests.be('ana');
 select lives_ok($$ insert into public.duties (day, area) values ('2027-01-15', 'OR'), ('2027-01-16', 'OR') $$, 'a student plans duty days');
@@ -11,6 +11,8 @@ select throws_ok($$ insert into public.duties (student_id, day, area) values (te
 
 select lives_ok($$ insert into public.duties (day, area, shift) values ('2027-01-19', 'OR', 'Night') on conflict (student_id, day) do update set day = excluded.day, area = excluded.area, shift = excluded.shift $$, 'a duty can have a shift');
 select lives_ok($$ update public.duties set area = 'GER' where day = '2027-01-19' $$, 'a duty can be in a nursing home');
+select lives_ok($$ insert into public.duties (day, area, hospital) values ('2027-01-19', 'OR', 'Mactan Doctors Hospital (MactanDoc)') on conflict (student_id, day) do update set area = excluded.area, hospital = excluded.hospital $$, 'and it can have a hospital');
+select throws_ok($$ update public.duties set hospital = repeat('x', 121) $$, '23514', null, 'a name that is not endless');
 select throws_ok($$ update public.duties set shift = 'Sometimes' $$, '23514', null, 'the shift must be on the list');
 select lives_ok($$ delete from public.duties where day = '2027-01-19' $$, 'and it goes with its day');
 

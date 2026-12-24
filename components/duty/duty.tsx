@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
 import { useActions } from '@/components/shared/actions';
 import { useSave } from '@/components/shared/hooks';
@@ -15,12 +15,14 @@ const TIMES = Object.keys(SHIFTS) as Shift[];
 const SHOWN = 3;
 const ICONS: Record<Shift, IconName> = { Morning: 'morning', Afternoon: 'today', Night: 'night' };
 
-/** The calendar and the chosen duty. While planning, a tap on a day puts the chosen area and shift there, and a second tap takes it away. With `onPlan` the words on top are left to the tour, which hears when planning starts and ends. */
-export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Record<Area, Need[]>; today: string; onPlan?: (planning: boolean) => void }) {
+/** The calendar and the chosen duty. While planning, a tap on a day puts the chosen area, hospital and shift there, and a second tap takes it away. With `onPlan` the words on top are left to the tour, which hears when planning starts and ends. */
+export function DutyPlan({ plan, need, hospitals, today, onPlan }: { plan: Plan; need: Record<Area, Need[]>; hospitals: string[]; today: string; onPlan?: (planning: boolean) => void }) {
   const { saving, error, save } = useSave();
   const { saveDuties } = useActions();
   const [draft, setDraft] = useState<Plan | null>(null);
-  const [duty, setDuty] = useState<Duty>({ area: 'OR', shift: null });
+  const [duty, setDuty] = useState<Duty>({ area: 'OR', shift: null, hospital: null });
+  const [others, setOthers] = useState(false); // a hospital that is not on the list
+  const typed = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<string>();
   const [planned, setPlanned] = useState(false); // after planning, the keyboard goes back to the button that started it
   const next = nextDuty(plan, today);
@@ -31,6 +33,7 @@ export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Reco
   const { set, drop } = changes(plan, now), changed = set.length + drop.length;
   const tap = (day: string) => {
     if (!draft) return setPicked(day);
+    if (typed.current?.reportValidity() === false) return; // "Others" still needs its name
     const { [day]: old, ...rest } = draft;
     setDraft(same(old, duty) ? rest : { ...rest, [day]: duty });
   };
@@ -52,7 +55,7 @@ export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Reco
           const at = now[day], past = day < today;
           return (
             <button key={day} type="button" disabled={past || (!draft && !at)} onClick={() => tap(day)}
-              aria-label={`${longDay(day)}${at ? `, ${withShift(AREAS[at.area].name, at.shift)}` : ''}`} aria-current={day === today ? 'date' : undefined} aria-pressed={draft ? !!at : at ? day === chosen : undefined}
+              aria-label={`${longDay(day)}${at ? `, ${withShift(AREAS[at.area].name, at.shift)}${at.hospital ? `, ${at.hospital}` : ''}` : ''}`} aria-current={day === today ? 'date' : undefined} aria-pressed={draft ? !!at : at ? day === chosen : undefined}
               className={`${css.day} ${past ? css.past : ''} ${at ? css.on : ''} ${!draft && at && day === chosen ? css.chosen : ''}`} style={i ? undefined : { gridColumnStart: blanks + 1 }}>
               {Number(day.slice(8))}{at && <small>{at.area}{at.shift && <Icon name={ICONS[at.shift]} size={17} weight={2.4} />}</small>}
             </button>
@@ -93,6 +96,16 @@ export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Reco
                 <label key={a}><input type="radio" name="area" autoFocus={a === duty.area} checked={a === duty.area} onChange={() => setDuty({ ...duty, area: a })} /><strong>{AREAS[a].name}</strong><span>{a}</span></label>
               ))}
             </fieldset>
+            <div className={css.hospital}>
+              <label>Hospital (optional)
+                <select value={others ? 'Others' : duty.hospital ?? ''} onChange={(e) => { const v = e.target.value; setOthers(v === 'Others'); setDuty({ ...duty, hospital: v === 'Others' ? null : v || null }); }}>
+                  <option value="">Pick one</option>
+                  {hospitals.map((h) => <option key={h}>{h}</option>)}
+                  <option>Others</option>
+                </select>
+              </label>
+              {others && <label>Name of the hospital<input ref={typed} required maxLength={120} autoComplete="off" value={duty.hospital ?? ''} onChange={(e) => setDuty({ ...duty, hospital: e.target.value || null })} /></label>}
+            </div>
             <fieldset className={css.shifts}>
               <legend>When</legend>
               <div>
@@ -124,11 +137,11 @@ export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Reco
   );
 }
 
-function Info({ day, duty: { area, shift }, need }: { day: string; duty: Duty; need: Need[] }) {
+function Info({ day, duty: { area, shift, hospital }, need }: { day: string; duty: Duty; need: Need[] }) {
   const { name, course, code, bring } = AREAS[area], more = need.length - SHOWN;
   return (
     <>
-      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {SHIFTS[shift].hours}</p>}</div>
+      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{hospital && <>{hospital}<br /></>}{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {SHIFTS[shift].hours}</p>}</div>
       <p className={css.still}>{need.length ? 'Still needed' : AREAS[area].ids.length ? 'You have everything from here. Nice\u00a0work.' : 'The requirements of this course are not on the site\u00a0yet.'}</p>
       <ul>
         {need.slice(0, SHOWN).map((n) => <li key={n.id}><Link href={`/cases/${n.id}`}><strong>{n.n}</strong>{n.name}</Link></li>)}

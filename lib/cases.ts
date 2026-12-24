@@ -69,7 +69,7 @@ export const getTicks = async (requirement: string) =>
   need<{ item: string }[]>(await (await connect()).from('checklist_ticks').select('item').eq('requirement_id', requirement)).map((t) => t.item);
 
 export const getDuties = async (): Promise<Plan> =>
-  Object.fromEntries(need<({ day: string } & Duty)[]>(await (await connect()).from('duties').select('day, area, shift').order('day')).map(({ day, ...duty }) => [day, duty]));
+  Object.fromEntries(need<({ day: string } & Duty)[]>(await (await connect()).from('duties').select('day, area, shift, hospital').order('day')).map(({ day, ...duty }) => [day, duty]));
 
 /** The due dates the student set, by requirement id. */
 export const getDue = cache(async (): Promise<Record<string, string>> =>
