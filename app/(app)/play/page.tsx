@@ -14,7 +14,7 @@ export default async function Play() {
       <Back href="/">Today</Back>
       <h1>Take a&nbsp;break.</h1>
       <p className="lead">A round takes a minute or&nbsp;two.</p>
-      <div className={`${css.list} ${css.break}`}><AppleGame line={hungry(Date.now())} scores={scores} /></div>
+      <div className={css.list}><AppleGame line={hungry(Date.now())} scores={scores} /></div>
     </>
   );
 }

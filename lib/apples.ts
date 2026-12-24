@@ -1,4 +1,4 @@
-// The apple game (`/play`, and an empty Today). Places are parts of the field, so 0 is its left or top, and 1 its right or bottom.
+// The apple game (`/play`). Places are parts of the field, so 0 is its left or top, and 1 its right or bottom.
 /** `x` is the middle of the horse, `speed` how fast it goes, `way` where it looks (-1 is left), and `from` how far beside it the last apple was caught. */
 export type Game = { x: number; speed: number; way: 1 | -1; from: number; apples: { id: number; x: number; y: number }[]; made: number; wait: number; time: number; caught: number; missed: number };
 /** Where the student wants the horse (`to`, or `push` -1 and 1 for the keys), how high its back is, and how far beside its middle still counts. */

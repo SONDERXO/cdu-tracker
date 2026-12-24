@@ -1,6 +1,6 @@
-/* Sizes in cqw and cqh are parts of the field, the same as in lib/apples.ts. `--rest` is the height of everything else on the page, so the field ends where the menu does. A page with less on it gives `--more`. */
+/* Sizes in cqw and cqh are parts of the field, the same as in lib/apples.ts. `--rest` is the height of everything else on the page, so the field ends where the menu does. */
 .game { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: var(--space-4); }
-.field { --size: 116px; --rest: 340px; container-type: size; position: relative; height: clamp(360px, var(--screen) - var(--rest) + var(--more, 0px), 760px); border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
+.field { --size: 116px; --rest: 304px; container-type: size; position: relative; height: clamp(360px, var(--screen) - var(--rest), 760px); border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
 .field :focus-visible { outline-color: var(--white); }
 .field[data-on] { touch-action: none; user-select: none; }
 
@@ -38,8 +38,8 @@
 .board .me { background: var(--pale); }
 .board .me > * { color: var(--ink); font-weight: 600; }
 
-@media (min-width: 901px) and (max-height: 840px) { .field { --rest: 256px; } }
-@media (max-width: 900px) { .field { --rest: 402px; } }
+@media (min-width: 901px) and (max-height: 840px) { .field { --rest: 220px; } }
+@media (max-width: 900px) { .field { --rest: 338px; } }
 @media (max-width: 760px) {
   .game { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .field { --size: 100px; }
