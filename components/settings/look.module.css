@@ -20,4 +20,4 @@
 .wide { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .wide p { margin-top: var(--space-2); color: var(--grey); }
 .pad form { margin-top: var(--space-4); }
-@media (max-width: 760px) { .set { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: 28px; } .pad { padding: 26px var(--space-5); } .colors span { height: 72px; border-radius: 20px; } }
+@media (max-width: 900px) { .set { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: 28px; } .pad { padding: 26px var(--space-5); } .colors span { height: 72px; border-radius: 20px; } }
