@@ -1,16 +1,18 @@
-/* Sizes in cqw and cqh are parts of the field, the same as in lib/apples.ts. `--rest` is the height of everything else on the page, so the field ends where the menu does. */
+/* Places are parts of the field, the same as in lib/apples.ts. What moves lies in a layer as large as the field, so 100% is the whole field. Safari counts cqw and cqh wrong inside the zoom of the page. `--rest` is the height of everything else on the page, so the field ends where the menu does. */
 .game { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: var(--space-4); }
 .field { --size: 116px; --rest: 304px; container-type: size; position: relative; height: clamp(360px, var(--screen) - var(--rest), 760px); border-radius: var(--round-xl); background: var(--blue); color: var(--white); overflow: hidden; }
 .field :focus-visible { outline-color: var(--white); }
 .field[data-on] { touch-action: none; user-select: none; }
 
 /* `--x` is the middle of the horse. It hops as far as it goes, not by the clock, so it stands still when the student does. */
-.horse { position: absolute; bottom: 0; left: calc(var(--size) / -2); width: var(--size); transform: translateX(calc(var(--x) * 100cqw)); transition: transform var(--slow) var(--ease); }
-.field[data-on] .horse { transition: none; }
+.horse { position: absolute; bottom: 0; left: calc(var(--size) / -2); width: var(--size); }
+.layer { position: absolute; inset: 0; transform: translate(calc(var(--x) * 100%), calc(var(--y, 0) * 100%)); pointer-events: none; }
+.layer:has(.horse) { transition: transform var(--slow) var(--ease); }
+.field[data-on] .layer { transition: none; }
 .horse > svg:first-child { width: 100%; height: auto; transform: translateY(calc(max(var(--hop), var(--hop) * -1) * -9px)) rotate(calc(var(--hop) * 6deg)) scaleX(var(--way)); }
 @media (prefers-reduced-motion: reduce) { .horse > svg:first-child { transform: scaleX(var(--way)); } }
 .load, .into, .apple { color: var(--on-navy); }
-.apple { position: absolute; top: -21px; left: -21px; width: 42px; height: 42px; transform: translate(calc(var(--x) * 100cqw), calc(var(--y) * 100cqh)); }
+.apple { position: absolute; top: -21px; left: -21px; width: 42px; height: 42px; }
 /* A caught apple slides into the basket, which is behind the middle. */
 .into { position: absolute; top: 0; left: calc(50% - 21px); width: 42px; height: 42px; opacity: 0; animation: into 200ms var(--ease); }
 @keyframes into { from { opacity: 1; transform: translate(calc(var(--from) * 100cqw), -12px); } to { opacity: 1; transform: translate(calc(var(--way) * var(--size) * -0.14), 4px) scale(0.5); } }
@@ -37,13 +39,13 @@
 
 @media (min-width: 901px) and (max-height: 840px) { .field { --rest: 220px; } }
 @media (max-width: 900px) { .field { --rest: 346px; } }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .game { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .field { --size: 100px; }
-  /* A short list fits on the screen together with the field. A long one scrolls, so then the field keeps its height. */
-  .game:not(:has(li:nth-child(3))) { display: flex; flex-direction: column; align-items: stretch; min-height: calc(var(--screen) - 346px); }
+  /* A short list fits on the screen together with the field, which grows for the game itself. A long one scrolls, so then the field keeps its height. */
+  .game:not(:has(li:nth-child(3))) { display: flex; flex-direction: column; align-items: stretch; min-height: calc(var(--screen) - 360px); }
   .game:not(:has(li:nth-child(3))) .field { flex: 1 0 270px; height: auto; max-height: 760px; }
-  .game:not(:has(li:nth-child(3))) .field:has([role='alert']) { flex-basis: 460px; }
+  .game:not(:has(li:nth-child(3))) .field:is([data-on], :has([role='alert'])) { flex-basis: 460px; }
   .board { padding-block: var(--space-5) 20px; }
 }
 @media (max-width: 640px) {
@@ -52,9 +54,5 @@
   .score { top: var(--space-4); left: var(--space-5); }
 }
 @media (max-width: 640px) and (max-height: 640px) { :global(.lead):has(+ * .game) { display: none; } .game:not(:has(li:nth-child(3))) { min-height: 0; } }
-/* On a phone the game itself takes the whole screen. Safari shows more of the page only after a scroll, and a game cannot wait for that. */
-@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
-  .game .field.field[data-on] { position: fixed; inset: var(--space-2); z-index: 1; height: auto; max-height: none; box-shadow: 0 0 0 100vmax var(--page); }
-}
-@container (max-height: 440px) { .field:not([data-on]) > :is(.apple, .horse) { display: none; } } /* no room beside the words */
+@container (max-height: 440px) { .field:not([data-on]) > .layer { display: none; } } /* no room beside the words */
 @media (max-width: 380px) { .score span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

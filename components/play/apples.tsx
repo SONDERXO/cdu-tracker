@@ -5,7 +5,7 @@ import { saveScore } from '@/app/actions';
 import { START, step } from '@/lib/apples';
 import type { Score } from '@/lib/cases';
 import { fed } from '@/lib/voice';
-import { useSave } from '@/components/shared/hooks';
+import { scale, useSave } from '@/components/shared/hooks';
 import { Apple } from '@/components/shared/icon';
 import { happy } from '@/components/shared/stallion';
 import { Problem } from '@/components/shared/tasks';
@@ -47,7 +47,7 @@ export function AppleGame({ line, scores }: { line: string; scores: Score[] | nu
       setGame(g);
       if (g.over) end(g.caught); else frame = requestAnimationFrame(draw);
     });
-    const point = (e: PointerEvent) => { const box = field.current!.getBoundingClientRect(); to = (e.clientX - box.left) / box.width; };
+    const point = (e: PointerEvent) => { const box = field.current!.getBoundingClientRect(); to = (e.clientX / scale() - box.left) / box.width; };
     const key = (e: KeyboardEvent) => {
       const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!way) return;
@@ -70,11 +70,11 @@ export function AppleGame({ line, scores }: { line: string; scores: Score[] | nu
   return (
     <div className={css.game}>
       <section ref={field} aria-label="Apple game" className={css.field} data-on={on || undefined}>
-        <div ref={horse} className={css.horse} style={vars({ '--x': x, '--way': way, '--hop': Math.min(1, Math.abs(speed) * 2) * Math.sin(x * 36) })}>
+        <div className={css.layer} style={vars({ '--x': x })}><div ref={horse} className={css.horse} style={vars({ '--way': way, '--hop': Math.min(1, Math.abs(speed) * 2) * Math.sin(x * 36) })}>
           <Horse apples={on ? caught : 0} />
           {on && caught > 0 && <Apple key={caught} className={css.into} style={vars({ '--from': from })} />}
-        </div>
-        {apples.map((a) => <Apple key={a.id} className={css.apple} style={vars({ '--x': a.x, '--y': a.y })} />)}
+        </div></div>
+        {apples.map((a) => <div key={a.id} className={css.layer} style={vars({ '--x': a.x, '--y': a.y })}><Apple className={css.apple} /></div>)}
         {on && <p className={css.score}><strong>{caught}</strong><span> caught</span></p>}
         <div className={css.words}>
           <div aria-live="polite">
