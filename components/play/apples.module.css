@@ -40,10 +40,10 @@
 @media (max-width: 760px) {
   .game { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .field { --size: 100px; }
-  /* A short list fits on the screen together with the field, which grows for the game itself. A long one scrolls, so then the field keeps its height. */
+  /* A short list fits on the screen together with the field. A long one scrolls, so then the field keeps its height. */
   .game:not(:has(li:nth-child(3))) { display: flex; flex-direction: column; align-items: stretch; min-height: calc(var(--screen) - 346px); }
   .game:not(:has(li:nth-child(3))) .field { flex: 1 0 270px; height: auto; max-height: 760px; }
-  .game:not(:has(li:nth-child(3))) .field:is([data-on], :has([role='alert'])) { flex-basis: 460px; }
+  .game:not(:has(li:nth-child(3))) .field:has([role='alert']) { flex-basis: 460px; }
   .board { padding-block: var(--space-5) 20px; }
 }
 @media (max-width: 640px) {
@@ -52,5 +52,9 @@
   .score { top: var(--space-4); left: var(--space-5); }
 }
 @media (max-width: 640px) and (max-height: 640px) { :global(.lead):has(+ * .game) { display: none; } .game:not(:has(li:nth-child(3))) { min-height: 0; } }
+/* On a phone the game itself takes the whole screen. Safari shows more of the page only after a scroll, and a game cannot wait for that. */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  .game .field.field[data-on] { position: fixed; inset: var(--space-2); z-index: 1; height: auto; max-height: none; box-shadow: 0 0 0 100vmax var(--page); }
+}
 @container (max-height: 440px) { .field:not([data-on]) > :is(.apple, .horse) { display: none; } } /* no room beside the words */
 @media (max-width: 380px) { .score span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
