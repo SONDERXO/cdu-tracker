@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AREAS, changes, headline, hours, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
+import { AREAS, changes, headline, longDay, month, nextDuty, same, shift, SHIFTS, withShift, type Area, type Duty, type Need, type Plan, type Shift } from '@/lib/duty';
 import { useActions } from '@/components/shared/actions';
 import { useSave } from '@/components/shared/hooks';
 import { Icon, type IconName } from '@/components/shared/icon';
@@ -97,7 +97,7 @@ export function DutyPlan({ plan, need, today, onPlan }: { plan: Plan; need: Reco
               <legend>When</legend>
               <div>
                 {[null, ...TIMES].map((s) => (
-                  <label key={s}><input type="radio" name="shift" checked={s === duty.shift} onChange={() => setDuty({ ...duty, shift: s })} /><Icon name={s ? ICONS[s] : 'clock'} size={24} /><span>{s ? SHIFTS[s].name : 'Any'}<span className="hidden"> shift</span></span>{s && <small>{SHIFTS[s].from} to&nbsp;{SHIFTS[s].to}</small>}</label>
+                  <label key={s}><input type="radio" name="shift" checked={s === duty.shift} onChange={() => setDuty({ ...duty, shift: s })} /><Icon name={s ? ICONS[s] : 'clock'} size={24} />{s ? SHIFTS[s].name : 'Any'}<span className="hidden"> shift</span></label>
                 ))}
               </div>
             </fieldset>
@@ -128,7 +128,7 @@ function Info({ day, duty: { area, shift }, need }: { day: string; duty: Duty; n
   const { name, course, code, bring } = AREAS[area], more = need.length - SHOWN;
   return (
     <>
-      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {hours(shift)}</p>}</div>
+      <div aria-live="polite"><h2>{longDay(day)}</h2><p>{name}<br />{course} course</p>{shift && <p className={css.when}><Icon name={ICONS[shift]} weight={2.4} />{SHIFTS[shift].name} shift, {SHIFTS[shift].hours}</p>}</div>
       <p className={css.still}>{need.length ? 'Still needed' : AREAS[area].ids.length ? 'You have everything from here. Nice\u00a0work.' : 'The requirements of this course are not on the site\u00a0yet.'}</p>
       <ul>
         {need.slice(0, SHOWN).map((n) => <li key={n.id}><Link href={`/cases/${n.id}`}><strong>{n.n}</strong>{n.name}</Link></li>)}

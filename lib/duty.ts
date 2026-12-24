@@ -14,13 +14,11 @@ export const AREAS = {
 export type Area = keyof typeof AREAS;
 /** The database keeps the longer names. Students see these. */
 export const SHIFTS = {
-  Morning: { name: 'AM', from: '6:00\u00a0AM', to: '2:00\u00a0PM' },
-  Afternoon: { name: 'PM', from: '2:00\u00a0PM', to: '10:00\u00a0PM' },
-  Night: { name: 'Night', from: '10:00\u00a0PM', to: '6:00\u00a0AM' },
+  Morning: { name: 'AM', hours: '6:00\u00a0AM to\u00a02:00\u00a0PM' },
+  Afternoon: { name: 'PM', hours: '2:00\u00a0PM to\u00a010:00\u00a0PM' },
+  Night: { name: 'Night', hours: '10:00\u00a0PM to\u00a06:00\u00a0AM' },
 };
 export type Shift = keyof typeof SHIFTS;
-/** "6:00 AM to 2:00 PM" */
-export const hours = (shift: Shift) => `${SHIFTS[shift].from} to\u00a0${SHIFTS[shift].to}`;
 /** `shift` is null when the student did not say. */
 export type Duty = { area: Area; shift: Shift | null };
 /** Days such as "2027-01-15", each with its duty. */

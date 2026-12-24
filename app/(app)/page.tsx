@@ -6,7 +6,7 @@ import { TodoTile } from '@/components/todos/todos';
 import tasksCss from '@/components/shared/tasks.module.css';
 import { getBoard, getDuties, getToday } from '@/lib/cases';
 import { dueLine } from '@/lib/due';
-import { AREAS, headline, hours, needs, plus, soon, withShift } from '@/lib/duty';
+import { AREAS, headline, needs, plus, SHIFTS, soon, withShift } from '@/lib/duty';
 import { dayOf, dayWord, timeLeft } from '@/lib/time';
 import { caughtUp, greeting } from '@/lib/voice';
 import css from './today.module.css';
@@ -44,7 +44,7 @@ export default async function Today() {
               <span className={tasksCss.tick}><Icon name="duty" size={26} /></span>
               <div>
                 <h2>{withShift(headline(area, day, today), shift)}</h2>
-                {shift && <p>{hours(shift)}</p>}
+                {shift && <p>{SHIFTS[shift].hours}</p>}
                 {need.length > 0 && <p>Still needed: {need.slice(0, 3).map((r) => `${r.name}\u00a0(${r.n})`).join(', ')}{more > 0 && ` and ${more}\u00a0more`}.</p>}
                 <p>{AREAS[area].bring}</p>
               </div>
