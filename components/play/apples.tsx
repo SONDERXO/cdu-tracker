@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { saveScore } from '@/app/actions';
-import { MISSES, START, step } from '@/lib/apples';
+import { START, step } from '@/lib/apples';
 import type { Score } from '@/lib/cases';
 import { fed } from '@/lib/voice';
 import { useSave } from '@/components/shared/hooks';
@@ -25,7 +25,7 @@ const vars = (all: Record<string, number>) => all as CSSProperties;
 /** Nothing moves before "Play". `scores` is null when the list did not load. */
 export function AppleGame({ line, scores }: { line: string; scores: Score[] | null }) {
   const [part, setPart] = useState<'ready' | 'on' | 'over'>('ready'), on = part === 'on';
-  const [game, setGame] = useState(START), { caught, missed } = game;
+  const [game, setGame] = useState(START), { caught } = game;
   const { x, speed, way, from, apples } = on ? game : START;
   const field = useRef<HTMLElement>(null), horse = useRef<HTMLDivElement>(null), unsaved = useRef(0);
   const { saving, error, save } = useSave();
@@ -45,7 +45,7 @@ export function AppleGame({ line, scores }: { line: string; scores: Score[] | nu
       if (push) to = g.x;
       last = now;
       setGame(g);
-      if (g.missed < MISSES) frame = requestAnimationFrame(draw); else end(g.caught);
+      if (g.over) end(g.caught); else frame = requestAnimationFrame(draw);
     });
     const point = (e: PointerEvent) => { const box = field.current!.getBoundingClientRect(); to = (e.clientX - box.left) / box.width; };
     const key = (e: KeyboardEvent) => {
@@ -78,10 +78,9 @@ export function AppleGame({ line, scores }: { line: string; scores: Score[] | nu
         {on && <p className={css.score}><strong>{caught}</strong><span> caught</span></p>}
         <div className={css.words}>
           <div aria-live="polite">
-            {part === 'ready' && <><h2>An apple a&nbsp;day.</h2><p>{line}</p><p>Use your mouse, a finger or the arrow keys. <span className={css.whole}>Miss three and it’s over.</span></p></>}
+            {part === 'ready' && <><h2>An apple a&nbsp;day.</h2><p>{line}</p><p>Use your mouse, a finger or the arrow keys. <span className={css.whole}>Miss one and it’s&nbsp;over.</span></p></>}
             {part === 'over' && <><h2>{caught || 'No'} apple{caught === 1 ? '' : 's'}.</h2><p>{fed(caught)}</p>{scores && caught > 0 && <p>{caught >= best ? <>Your best so&nbsp;far.</> : <>Your best is&nbsp;{best}.</>}</p>}</>}
           </div>
-          {on && <p className={css.left}><span className="hidden">{MISSES - missed} misses left</span>{Array.from({ length: MISSES }, (_, i) => <Apple key={i} className={i < missed ? css.lost : undefined} />)}</p>}
           <button type="button" className={`btn ${on ? 'ghost' : 'white'}`} onClick={press}>{on ? 'Stop' : part === 'over' ? 'Play again' : 'Play'}</button>
           {part === 'over' && error && <><Problem text={error} /><button type="button" className="btn ghost" disabled={saving} onClick={() => keep(0)}>{saving ? 'Saving…' : 'Save my score'}</button></>}
         </div>

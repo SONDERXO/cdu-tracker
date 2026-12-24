@@ -13,7 +13,7 @@ export default async function Play() {
     <>
       <Back href="/">Today</Back>
       <h1>Take a&nbsp;break.</h1>
-      <p className="lead">A round takes a minute or&nbsp;two.</p>
+      <p className="lead">A short round, then back to&nbsp;work.</p>
       <div className={css.list}><AppleGame line={hungry(Date.now())} scores={scores} /></div>
     </>
   );
